@@ -178,10 +178,98 @@ body.compat-mode #smokePanel{display:none!important}
 @media(max-width:760px){#compatGame{inset:115px 4px 120px;padding:4px}.compatBoard{padding:9px;gap:10px;border-width:5px;border-radius:15px}#compatDice{gap:8px;min-height:71px}.compatPaper{padding:9px 12px}.compatCell{min-height:47px;font-size:.7rem}.compatCell b{font-size:1.1rem}.compatPaperHead{font-size:.8rem}.compatMeta{font-size:.68rem}}
 @media(max-height:600px) and (min-width:761px){#compatGame{inset:62px 10px 100px}.compatBoard{min-height:0;gap:7px;padding:9px}.compatCell{min-height:47px}#compatDice{min-height:58px}.compatDie{width:48px;height:48px}}
 @media(prefers-reduced-motion:reduce){.compatDie.rolling{animation:none}}
+/* Smartphone: navigation compacta, jogo em 3D, controles acessíveis por toque. */
+.mobileModes{display:none}
+#mobileGraphicsError{display:none;position:fixed;inset:0;z-index:30;background:#101b16ee;padding:20px;box-sizing:border-box;align-items:center;justify-content:center}
+#mobileGraphicsError .card{text-align:center}
+body.graphics-unavailable #mobileGraphicsError{display:flex}
+body.graphics-unavailable #v canvas{visibility:hidden}
+body.mobile-ui .graphicsChoice,body.mobile-ui #compatNotice,body.mobile-ui #compatGame,body.mobile-ui #smokePanel{display:none!important}
+body.mobile-ui #ov{background:radial-gradient(ellipse at 50% 20%,#13271ec0,#0b1814ed);padding:10px max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+body.mobile-ui #mn{width:min(100%,420px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:15px;gap:11px;border-radius:20px;background:#14271ef5}
+body.mobile-ui #mn .menuHead{padding-bottom:10px;margin:0}
+body.mobile-ui #mn .menuHead h2{font-size:1.45rem}
+body.mobile-ui #mn .menuHead p{font-size:.74rem}
+body.mobile-ui .menuDice{width:42px;height:42px;font-size:1.6rem}
+body.mobile-ui #mn .menuHead .big{min-height:39px;padding:7px 12px}
+body.mobile-ui .mobileModes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border:1px solid #9b956345;border-radius:13px;background:#0b1b15;padding:4px}
+body.mobile-ui .mobileModes button{display:flex;align-items:center;justify-content:center;border:0;border-radius:9px;background:transparent;color:#d3d8c9;min-height:42px;font:inherit;font-weight:800;font-size:.86rem}
+body.mobile-ui .mobileModes button[aria-pressed="true"]{background:#e7c47e;color:#25372a;box-shadow:0 2px 7px #0005}
+body.mobile-ui .menuGrid{display:flex;flex-direction:column;gap:10px}
+body.mobile-ui .menuColumn{display:contents}
+body.mobile-ui #wallet{order:0;grid-template-columns:1fr auto;align-items:center;padding:10px!important;gap:5px!important}
+body.mobile-ui #walletHead{grid-column:1;display:flex;flex-direction:column;align-items:flex-start;gap:1px;font-size:.72rem}
+body.mobile-ui #balance{font-size:1.3rem;line-height:1.1}
+body.mobile-ui #claim{grid-column:2;grid-row:1;max-width:150px;min-height:42px;font-size:.73rem;padding:6px 9px!important}
+body.mobile-ui #claimStatus{grid-column:1/-1;font-size:.7rem}
+body.mobile-ui #wallet small{grid-column:1/-1;font-size:.63rem}
+body.mobile-ui #menuPlayer{order:1}
+body.mobile-ui #menuLocal,body.mobile-ui #menuOnline{order:2}
+body.mobile-ui #mn .menuSection{width:100%;box-sizing:border-box;gap:8px;padding:11px}
+body.mobile-ui #mn .menuSection h3{font-size:.74rem}
+body.mobile-ui #mn .menuSection label{font-size:.75rem}
+body.mobile-ui #mn input,body.mobile-ui #mn select{min-height:44px;font-size:16px!important;padding:9px 10px}
+body.mobile-ui #mn .menuSection .big{min-height:44px;font-size:.9rem}
+body.mobile-ui #mn #stakeRow{gap:6px}
+body.mobile-ui #mn #cd{min-width:0}
+body.mobile-ui #mn .menuFoot{font-size:.66rem}
+body.mobile-ui #mn[data-mode="online"] #menuLocal,body.mobile-ui #mn[data-mode="online"] #b1,body.mobile-ui #mn[data-mode="online"] #botMode,
+body.mobile-ui #mn[data-mode="solo"] #menuLocal,body.mobile-ui #mn[data-mode="solo"] #menuOnline,
+body.mobile-ui #mn[data-mode="local"] #menuPlayer,body.mobile-ui #mn[data-mode="local"] #menuOnline{display:none}
+body.mobile-ui #lb,body.mobile-ui #en{width:min(100%,390px);padding:18px;gap:12px;border-radius:20px}
+body.mobile-ui #cod{font-size:3rem;line-height:1.1}
+body.mobile-ui #pl{line-height:1.6}
+body.mobile-ui #lb .big,body.mobile-ui #en .big{min-height:46px}
+body.mobile-ui .top{padding:6px max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left));gap:6px;align-items:flex-start;background:linear-gradient(#12251eef,#12251e00)}
+body.mobile-ui #chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-width:calc(100% - 76px)}
+body.mobile-ui #chips button{max-width:none;min-height:31px;font-size:.71rem;padding:5px 7px}
+body.mobile-ui #opt{font-size:.74rem;min-height:38px;padding:6px 9px}
+body.mobile-ui #scoreHud.hud-active{display:block!important;left:8px;top:calc(75px + env(safe-area-inset-top));padding:5px 8px;background:#132c23e7;font-size:.65rem}
+body.mobile-ui #scoreHud b{font-size:.77rem}
+body.mobile-ui #potHud{right:8px;top:calc(75px + env(safe-area-inset-top));padding:4px 7px;font-size:.62rem;background:#132c23e7}
+body.mobile-ui #potHud b{font-size:.76rem}
+body.mobile-ui .bot{position:fixed;left:0;right:0;bottom:0;width:auto;padding:9px max(9px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));gap:6px;z-index:5;background:linear-gradient(transparent,#0c1d17f2 27%,#0c1d17)}
+body.mobile-ui #hint{border:0;background:transparent;box-shadow:none;padding:3px 4px;font-size:.74rem;line-height:1.25;color:#f1e8d5}
+body.mobile-ui #hint:empty{display:none}
+body.mobile-ui #belowResult{max-width:100%;font-size:.66rem;padding:4px 8px;line-height:1.2}
+body.mobile-ui #touchDice.active{display:flex;gap:9px;max-width:325px}
+body.mobile-ui #touchDice button{min-height:46px;min-width:44px;font-size:1.8rem;border-radius:11px;box-shadow:0 3px 0 #b4a58a}
+body.mobile-ui #touchDice button.keep{outline:2px solid #f3d387;outline-offset:2px}
+body.mobile-ui .bot .rw2{display:flex;gap:7px;max-width:480px;width:100%;flex-wrap:nowrap}
+body.mobile-ui .bot .big{min-height:48px;padding:8px 8px;flex:1;font-size:.87rem;white-space:normal}
+body.mobile-ui #roll{flex:1.35}
+body.mobile-ui #below{position:static;flex:1.2;max-width:none;font-size:.74rem}
+body.mobile-ui #pop{width:min(94vw,390px);bottom:calc(158px + env(safe-area-inset-bottom));max-height:calc(100dvh - 240px);z-index:6;padding:11px;gap:8px;border-radius:17px;background:#13251cf7}
+body.mobile-ui #pop .opt{min-height:42px;font-size:.78rem;padding:7px}
+body.mobile-ui #pop .big{min-height:43px;padding:8px}
+body.mobile-ui #cb{left:8px;bottom:calc(168px + env(safe-area-inset-bottom));z-index:7;min-width:42px;min-height:40px;padding:7px 10px}
+body.mobile-ui #chat{left:8px;bottom:calc(212px + env(safe-area-inset-bottom));max-height:45dvh;width:min(calc(100vw - 16px),390px)}
+body.mobile-ui #chat input{font-size:16px;min-width:0}
+body.mobile-ui #neterr{top:calc(125px + env(safe-area-inset-top));z-index:10}
+body.mobile-ui #om{top:calc(56px + env(safe-area-inset-top));right:8px;z-index:8}
+@media (orientation:landscape) and (max-height:550px){
+ body.mobile-ui #mn{width:min(94vw,660px);padding:11px;gap:7px}
+ body.mobile-ui .menuGrid{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+ body.mobile-ui #wallet{grid-column:2;grid-row:1}
+ body.mobile-ui #menuPlayer{grid-column:1;grid-row:1 / span 2}
+ body.mobile-ui #menuLocal,body.mobile-ui #menuOnline{grid-column:2;grid-row:2}
+ body.mobile-ui #mn[data-mode="local"] #menuLocal{grid-column:1;grid-row:1}
+ body.mobile-ui #mn .menuHead p,body.mobile-ui #mn .menuFoot{display:none}
+ body.mobile-ui #mn .mobileModes button{min-height:35px}
+ body.mobile-ui .bot{left:auto;right:5px;width:min(29vw,235px);padding:5px;background:#10271eea;border-radius:12px}
+ body.mobile-ui #touchDice.active{gap:4px}body.mobile-ui #touchDice button{min-width:24px;min-height:32px;font-size:1.3rem}
+ body.mobile-ui .bot .rw2{flex-wrap:wrap}body.mobile-ui #below{flex-basis:100%;min-height:34px}
+ body.mobile-ui .bot .big{min-height:37px;font-size:.75rem}
+ body.mobile-ui #pop{bottom:10px;left:50%;max-height:calc(100dvh - 85px);max-width:36vw}
+ body.mobile-ui #cb{bottom:8px}body.mobile-ui #chat{bottom:53px;max-width:40vw}
+ body.mobile-ui #scoreHud.hud-active,body.mobile-ui #potHud{top:45px}
+ body.mobile-ui #hint{font-size:.67rem}
+}
+@media(max-width:360px){body.mobile-ui #mn{padding:11px;gap:8px}body.mobile-ui #mn .menuSection{padding:9px}body.mobile-ui #claim{max-width:125px}body.mobile-ui #touchDice.active{gap:6px}}
 </style>
 </head>
 <body>
-<div id="v"></div>
+<div id="v"></div><div id="mobileGraphicsError" role="alert"><div class="card"><h2>O 3D não pôde iniciar</h2><div>Seu smartphone precisa de suporte a WebGL. Abra o jogo em um navegador atualizado, feche outras abas e tente novamente.</div><div id="mobileErrorRoom"></div><button class="big" id="retry3D">Tentar novamente</button></div></div>
 <div id="compatGame"><div class="compatBoard"><div id="compatTurn"></div><div id="compatDice"></div><div class="compatMeta" id="compatMeta"></div><div class="compatPaper"><div class="compatPaperHead"><span id="compatPlayer"></span><span id="compatPoints"></span></div><div id="compatScore"></div></div></div></div><div id="potHud">Pote de fichas <b id="potAmount">0</b>Saldo <b id="gameBalance">—</b></div>
 <div id="scoreHud"><span>Pontos <b id="hudPts">0</b></span><span>Recorde <b id="hudBest">0</b></span></div>
 <div class="top"><div id="chips"></div><button class="big" id="opt">☰ Menu</button></div>
@@ -193,13 +281,13 @@ body.compat-mode #smokePanel{display:none!important}
 <div class="card" id="chat"><div id="msgs"></div><div class="rw"><input id="mi" maxlength="160" placeholder="Mensagem"><button class="big" id="ms">Enviar</button></div></div>
 <div id="smokePanel"><label for="smokePick">Adereços virtuais</label><select id="smokePick"><option value="off">Sem fumaça</option><option value="cigar">Charuto</option><option value="cigarette">Cigarro</option></select></div>
 <div id="neterr" role="status" aria-live="polite"></div>
-<div id="ov"><div class="card" id="mn">
+<div id="ov"><div class="card" id="mn" data-mode="online">
 <div class="menuHead"><div class="menuBrand"><span class="menuDice" aria-hidden="true">⚄</span><div><h2>Bozó 3D</h2><p>Escolha seu modo de jogo</p></div></div><button class="big sec" id="rl2">Regras</button></div>
-<div class="menuGrid"><div class="menuColumn">
-<div class="menuSection"><h3>Seu jogador</h3><label for="nm">Nome</label><input id="nm" placeholder="Seu nome" maxlength="12">
+<div class="mobileModes" role="group" aria-label="Modo de jogo"><button id="modeSolo" aria-pressed="false">Individual</button><button id="modeLocal" aria-pressed="false">Local</button><button id="modeOnline" aria-pressed="true">Online</button></div><div class="menuGrid"><div class="menuColumn">
+<div class="menuSection" id="menuPlayer"><h3>Seu jogador</h3><label for="nm">Nome</label><input id="nm" placeholder="Seu nome" maxlength="12">
 <button class="big" id="b1">Jogar sozinho</button><button class="big sec" id="botMode">Jogar contra a máquina</button></div>
-<div class="menuSection"><h3>Jogar no mesmo aparelho</h3><div class="rw"><select id="np" aria-label="Quantidade de jogadores"><option>2</option><option>3</option><option>4</option></select><button class="big sec" id="b2">Iniciar partida local</button></div><div id="nms"></div></div></div>
-<div class="menuColumn"><div id="wallet"><div id="walletHead"><span>● Carteira de fichas</span><b id="balance">—</b></div><button class="big" id="claim" disabled>Reivindicar 5.000 fichas</button><div id="claimStatus" role="status" aria-live="polite">Consultando saldo…</div><small>Fichas fictícias, sem valor em dinheiro.</small></div><div class="menuSection"><h3>Multiplayer online</h3><label id="stakeRow" for="stake">Entrada por jogador <select id="stake"><option value="100">100 fichas</option><option value="200">200 fichas</option><option value="300">300 fichas</option></select></label><button class="big" id="b3">Criar sala online</button>
+<div class="menuSection" id="menuLocal"><h3>Jogar no mesmo aparelho</h3><div class="rw"><select id="np" aria-label="Quantidade de jogadores"><option>2</option><option>3</option><option>4</option></select><button class="big sec" id="b2">Iniciar partida local</button></div><div id="nms"></div></div></div>
+<div class="menuColumn"><div id="wallet"><div id="walletHead"><span>● Carteira de fichas</span><b id="balance">—</b></div><button class="big" id="claim" disabled>Reivindicar 5.000 fichas</button><div id="claimStatus" role="status" aria-live="polite">Consultando saldo…</div><small>Fichas fictícias, sem valor em dinheiro.</small></div><div class="menuSection" id="menuOnline"><h3>Multiplayer online</h3><label id="stakeRow" for="stake">Entrada por jogador <select id="stake"><option value="100">100 fichas</option><option value="200">200 fichas</option><option value="300">300 fichas</option></select></label><button class="big" id="b3">Criar sala online</button>
 <div class="rw"><input id="cd" aria-label="Código da sala" placeholder="CÓDIGO" maxlength="4" autocapitalize="characters"><button class="big sec" id="b4">Entrar</button></div></div></div></div>
 <div id="compatNotice" role="status">Modo leve 2D ativado. Você pode jogar normalmente, inclusive nas mesmas salas online que jogadores em 3D.</div><label class="graphicsChoice" for="graphicsMode">Gráficos <select id="graphicsMode"><option value="auto">Automático (3D ou 2D)</option><option value="light">Modo leve 2D</option></select></label><div id="er" role="status"></div><small class="menuFoot">Dados sorteados aleatoriamente • Partidas online validadas pelo servidor</small></div>
 <div class="card" id="lb" style="display:none"><div>Código da sala</div><div id="cod"></div><button class="big sec" id="cp">Copiar código</button><div id="pl"></div><div id="lobbyStake"></div><button class="big" id="st">Começar</button><button class="big sec" id="bk">Voltar</button><small>Envie o código para até 3 amigos (máx. 4 jogadores). Cada um abre o jogo, digita o código em "Entrar". Use o mesmo código para voltar à sala neste navegador, se necessário.</small></div>
@@ -239,33 +327,39 @@ function calc(k,first){
 function combo(){const p=G.players[G.turn];for(const k of['fu','seg','qd','gen']){if(k in p.S)continue;const[v,b]=calc(k,G.rolls===1);
   if(v)return{k,pts:v,txt:({fu:'Full',seg:'Seguida',qd:'Quadrada',gen:'General'})[k]+(b?' de boca!':' simples')+' · '+v+' pontos'}}return null}
 // ---------- cena: mesa de madeira e feltro, iluminação de estúdio ----------
-const smallDevice=matchMedia('(pointer: coarse)').matches || innerWidth<720;
-let compatibleMode=false,graphicsPreference='auto',ren;
-try{if(localStorage.getItem('bozo-graphics')==='light')graphicsPreference='light'}catch(e){}
+const mobileClient=matchMedia('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
+const smallDevice=mobileClient||innerWidth<720;
+if(mobileClient)document.body.classList.add('mobile-ui');
+function mobileMode(mode){$('mn').setAttribute('data-mode',mode);for(const [id,v] of [['modeSolo','solo'],['modeLocal','local'],['modeOnline','online']])$(id).setAttribute('aria-pressed',String(mode===v))}
+$('modeSolo').onclick=()=>mobileMode('solo');$('modeLocal').onclick=()=>mobileMode('local');$('modeOnline').onclick=()=>mobileMode('online');
+$('retry3D').onclick=()=>location.reload();
+
+let compatibleMode=false,graphicsUnavailable=false,graphicsPreference='auto',ren;
+try{if(!mobileClient&&localStorage.getItem('bozo-graphics')==='light')graphicsPreference='light'}catch(e){}
 function lightweightRenderer(){return {domElement:document.createElement('canvas'),shadowMap:{},capabilities:{getMaxAnisotropy:()=>1},setPixelRatio(){},setSize(){},render(){}}}
 if(graphicsPreference==='light'){compatibleMode=true;ren=lightweightRenderer()}
 else{
  try{ren=new T.WebGLRenderer({antialias:!smallDevice,alpha:false,powerPreference:'high-performance'})}
- catch(e){try{ren=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:'low-power',precision:'mediump'})}catch(e2){compatibleMode=true;ren=lightweightRenderer();console.warn('WebGL indisponível: usando modo leve.')}}
+ catch(e){try{ren=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:'low-power',precision:'mediump'})}catch(e2){ren=lightweightRenderer();if(mobileClient){graphicsUnavailable=true;console.warn('WebGL indisponível no smartphone.')}else{compatibleMode=true;console.warn('WebGL indisponível: usando modo leve.')}}}
 }
-if(compatibleMode)document.body.classList.add('compat-mode');
+if(compatibleMode)document.body.classList.add('compat-mode');if(graphicsUnavailable)document.body.classList.add('graphics-unavailable');
 $('graphicsMode').value=graphicsPreference;
 $('graphicsMode').onchange=()=>{try{localStorage.setItem('bozo-graphics',$('graphicsMode').value);location.reload()}catch(e){if($('graphicsMode').value==='light')activateCompatible()}};
-function activateCompatible(){if(compatibleMode)return;compatibleMode=true;document.body.classList.add('compat-mode');frameDirty=true;ui()}
-const maxDpr=Math.min(devicePixelRatio,smallDevice?1.5:2);let renderDpr=maxDpr,frameDirty=true,shadowDirty=true;
+function activateCompatible(){if(compatibleMode||graphicsUnavailable)return;if(mobileClient){graphicsUnavailable=true;document.body.classList.add('graphics-unavailable');$('mobileErrorRoom').textContent=G?.rm?'Código para retornar à sala: '+G.rm:'';return}compatibleMode=true;document.body.classList.add('compat-mode');frameDirty=true;ui()}
+const maxDpr=Math.min(devicePixelRatio,mobileClient?1.55:smallDevice?1.5:2);let renderDpr=maxDpr,frameDirty=true,shadowDirty=true;
 ren.setPixelRatio(renderDpr);
 ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.outputEncoding=T.sRGBEncoding;
 ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.16;$('v').appendChild(ren.domElement);
-if(!compatibleMode)ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();activateCompatible()});
+if(!compatibleMode&&!graphicsUnavailable)ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();activateCompatible()});
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(43,1,.1,200),EL=54*Math.PI/180;
 sc.background=new T.Color(0x151714);sc.fog=new T.FogExp2(0x181713,.015);
 function fit(){frameDirty=true;const w=innerWidth,h=innerHeight,a=w/h;ren.setSize(w,h);cam.aspect=a;CD=Math.max(a<1?19:24,(a<1?10.6:9.8)/(2*Math.tan(21.5*Math.PI/180)*a));cam.updateProjectionMatrix()}
 addEventListener('resize',fit);fit();
-const cameraFocusTarget=()=>busy?1.5:innerWidth/innerHeight<1&&innerHeight<740?5.25:3.1;
+const cameraFocusTarget=()=>busy?1.5:mobileClient&&innerHeight>innerWidth?Math.max(3.4,Math.min(5.85,5.25-(innerHeight-640)*.009)):innerWidth/innerHeight<1&&innerHeight<740?5.25:3.1;
 let camFocus=3.1,camZoom=1;
 function camUpdate(){const c=Math.cos(camA),s=Math.sin(camA),rz=(x,z)=>[x*c+z*s,-x*s+z*c];
   camFocus+=(cameraFocusTarget()-camFocus)*.055;camZoom+=((busy&&!smallDevice?.95:1)-camZoom)*.05;
-  const side=desktopDecor.matches&&G&&!G.over?Math.max(.55,Math.min(2.55,(1.62-innerWidth/innerHeight)*7.3)) : 0;
+  const side=mobileClient&&innerWidth>innerHeight?2.65:desktopDecor.matches&&G&&!G.over?Math.max(.55,Math.min(2.55,(1.62-innerWidth/innerHeight)*7.3)) : 0;
   const [tx,tz]=rz(side,camFocus),[ox,oz]=rz(0,CD*camZoom*Math.cos(EL));
   cam.position.set(tx+ox,CD*camZoom*Math.sin(EL),tz+oz);cam.lookAt(tx,0,tz)}
 sc.add(new T.HemisphereLight(0xf9f5ee,0x655549,.83));
@@ -282,7 +376,7 @@ function studioEnv(){const c=canvas(512,256),g=c.getContext('2d');g.fillStyle='#
   glow(110,65,135,'rgba(255,244,221,1)');glow(392,100,95,'rgba(205,224,255,.85)');g.fillStyle='#302c27';g.fillRect(0,212,512,44);
   const t=tex(c);t.mapping=T.EquirectangularReflectionMapping;
   const gen=new T.PMREMGenerator(ren),env=gen.fromEquirectangular(t);sc.environment=env.texture;t.dispose();gen.dispose()}
-try{if(!compatibleMode)studioEnv()}catch(e){console.warn('Reflexos simplificados',e)}
+try{if(!compatibleMode&&!graphicsUnavailable)studioEnv()}catch(e){console.warn('Reflexos simplificados',e)}
 function woodTexture(){const c=canvas(1024,512),g=c.getContext('2d'),r=prng(9827);g.fillStyle='#6e3a23';g.fillRect(0,0,1024,512);
   for(let y=0;y<512;y++){const n=(Math.sin(y*.17)+Math.sin(y*.613)*.45+Math.sin(y*.039)*.7)*11;g.fillStyle='rgb('+Math.round(105+n)+','+Math.round(54+n*.7)+','+Math.round(30+n*.5)+')';g.fillRect(0,y,1024,1)}
   for(let i=0;i<1100;i++){const y=r()*512,x=r()*1024,l=50+r()*380,a=(r()-.5)*8;g.strokeStyle=r()>.48?'rgba(26,12,7,.16)':'rgba(230,156,98,.13)';g.lineWidth=.5+r()*1.7;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+l*.25,y+a,x+l*.65,y-a,x+l,y+a*.2);g.stroke()}
@@ -395,7 +489,7 @@ let smokeChoice='off',smokeStart=0;
 function setSmoke(choice){smokeChoice=desktopDecor.matches?choice:'off';smokeStart=performance.now();$('smokePick').value=smokeChoice;frameDirty=true;shadowDirty=true}
 $('smokePick').onchange=()=>setSmoke($('smokePick').value);
 function updateDecor(now){
- const enabled=!compatibleMode&&desktopDecor.matches&&!!G&&!G.over;
+ const enabled=!mobileClient&&!compatibleMode&&desktopDecor.matches&&!!G&&!G.over;
  if(sideProps.visible!==enabled){sideProps.visible=enabled;shadowDirty=frameDirty=true}
  $('smokePanel').style.display=enabled?'flex':'none';
  // Tray is just outside the rail, follows the current viewpoint, never overlaps the scores.
@@ -510,7 +604,7 @@ function drawNB(){
       const spot=scoreSpot(k);let v=null,ink=1;
       if(k in p.S)v=p.S[k];
       if(v===null||(writing&&writing.player===j&&String(writing.key)===String(k)&&!writing.revealed))continue;
-      nx.font=FN(85);nx.fillStyle='#111111';nx.fillText(v,spot.x,spot.y,spot.w-24);
+      nx.font=FN(85);nx.fillStyle='#111111';nx.fillText(v===0?'*':v,spot.x,spot.y,spot.w-24);
       if(ink&&p.B[k]){nx.font=FN(22);nx.fillStyle='#8b1020';nx.fillText('DE BOCA',spot.x,spot.y+27)}
     }
     drawCounter(b.counter,p);
@@ -806,7 +900,7 @@ const isBelowArmed=()=>G?.mode==='online'?G.below_armed===true:belowArmed;
 const canBelow=()=>!!G&&!busy&&!writing&&!pending&&!G.over&&mine()&&G.rolls<3&&!G.held.every(Boolean);
 $('below').onclick=()=>{if(canBelow()){if(G.mode==='online')onlineAction('set_below',isBelowArmed()?'off':'on');else{belowArmed=!belowArmed;ui()}}};
 function doRoll(fromBot=false){
-  if(writing)return;
+  if(writing||graphicsUnavailable)return;
   if(G?.mode==='online'){if(canBelow())onlineAction(isBelowArmed()?'roll_below':'roll');return}
   if(busy||!G||G.over||!(mine()||(fromBot===true&&botTurn()))||G.rolls>=3||G.held.every(x=>x))return;
   const use=fromBot!==true&&belowArmed;belowArmed=false;
@@ -873,10 +967,10 @@ function paintCompat(){
   [...KEY.slice(0,9),'gen'].forEach((k,i)=>{
     const b=document.createElement('button'),marked=Object.prototype.hasOwnProperty.call(p.S,k);
     b.className='compatCell';const title=document.createElement('span'),value=document.createElement('b');
-    title.textContent=i===9?'General':LAB[i];value.textContent=marked?String(p.S[k]):'—';
+    title.textContent=i===9?'General':LAB[i];value.textContent=marked?(p.S[k]===0?'*':String(p.S[k])):'—';
     if(writing&&writing.player===V&&String(writing.key)===String(k)&&!writing.revealed)value.textContent='—';
     b.append(title,value);b.disabled=marked||busy||!!writing||pending||!mine()||G.over||V!==G.turn||G.rolls===0;
-    b.setAttribute('aria-label',title.textContent+(marked?', '+p.S[k]+' pontos':', livre'));
+    b.setAttribute('aria-label',title.textContent+(marked?(p.S[k]===0?', cortado':', '+p.S[k]+' pontos'):', livre'));
     b.onclick=()=>score(k);grid.appendChild(b)
   });
 }
@@ -889,10 +983,11 @@ function ui(){
   $('roll').disabled=busy||!!writing||pending||G.over||!mine()||G.rolls>=3||(G.rolls>0&&G.held.every(x=>x));
   $('stop').style.display=mine()&&!busy&&!writing&&!pending&&!G.over&&G.rolls>0&&G.rolls<3?'':'none';
   $('hint').textContent=writing?'Marcando pontos…':busy?'Sacudindo a cumbuca…':G.over?'Fim de jogo':botTurn()?'Máquina pensando…':!mine()?'Vez de '+p.name:G.rolls===0?'Sua vez, '+p.name+'. Jogue a cumbuca.':G.rolls<3?'Toque num dado para escolher o número que fica na mesa (o resto volta pra cumbuca) e jogue de novo, ou toque em Marcar':'Escolha onde marcar';
+  if(mobileClient&&!writing&&!busy&&!G.over&&!botTurn()&&mine())$('hint').textContent=G.rolls===0?'Sua vez! Jogue a cumbuca.':G.rolls<3?'Toque nos dados para guardar. Jogue ou marque.':'Escolha onde marcar.';
   pop();scheduleBot();
 }
 function begin(){belowArmed=false;clearBot();clearWrite();$('ov').style.display='none';buildBooks();V=homeView();syncDice();SLM.color.setHex(PC[G.turn%4]);drawNB();ui()}
-function newGame(ps,mode){G={players:ps,turn:0,d:[0,0,0,0,0],held:[0,0,0,0,0],rolls:0,seq:0,rl:[],over:false,win:[],mode,rm:''};begin()}
+function newGame(ps,mode){if(graphicsUnavailable)return;G={players:ps,turn:0,d:[0,0,0,0,0],held:[0,0,0,0,0],rolls:0,seq:0,rl:[],over:false,win:[],mode,rm:''};begin()}
 function showEnd(){
   const o=G.players.map((q,i)=>[q.name,tot(q),i]).sort((a,b)=>b[1]-a[1]);
   if(G.mode==='solo'&&tot(G.players[0])>best&&!G.reason){best=tot(G.players[0]);try{localStorage.setItem('bozo3d-best',best)}catch(e){}}
@@ -1074,7 +1169,7 @@ async function onlineAction(action,arg=null){
   finally{if(token===epoch){pending=false;controls()}}
 }
 async function enterOnline(create){
-  if(pending)return;
+  if(pending||graphicsUnavailable)return;
   const c=$('cd').value.trim().toUpperCase();
   if(!create&&!/^[A-Z0-9]{4}$/.test(c)){ $('er').textContent='Digite o código de 4 caracteres.';return}
   pending=true;controls();$('er').textContent=create?'Criando sala…':'Entrando na sala…';
@@ -1112,7 +1207,7 @@ function toggleDie(i){
   sndTick();syncDice();ui();
 }
 const RC=new T.Raycaster();
-if(!compatibleMode)ren.domElement.addEventListener('pointerdown',e=>{
+if(!compatibleMode&&!graphicsUnavailable)ren.domElement.addEventListener('pointerdown',e=>{
   if(busy||writing||pending||!G||G.over)return;const b=ren.domElement.getBoundingClientRect();
   RC.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),cam);
   const nb=NBS[G.turn],h=RC.intersectObjects([...DM,...(V===G.turn?[nb.mesh]:[])])[0];if(!h)return;
@@ -1134,7 +1229,7 @@ const RULES=[['🎯 Objetivo','São 10 rodadas por jogador, uma para cada casa d
 ['⭐ Pontos','Full 10 · Seguida 20 · Quadrada 30 · General 40. "De boca" (feita na 1ª jogada) vale mais: Full 15 · Seguida 25 · Quadrada 35 · General 80. General de boca vence a partida na hora se a casa ainda estiver livre.'],
 ['🎲 Cantar em baixo','Antes de cada jogada, ative Cantar em baixo para contar a face oposta dos dados lançados (1 ↔ 6, 2 ↔ 5, 3 ↔ 4). Os dados mantidos não mudam. A opção se desativa após cada lançamento.'],
 ['🪙 Fichas','Reivindique 5.000 fichas no menu a cada 24 horas. Nas salas online, todos contribuem com a mesma entrada ao começar. O vencedor recebe o pote virtual; empates dividem o valor. Os modos locais e contra a máquina são gratuitos.'],
-['✍️ Marcar','No fim das jogadas, escolha onde marcar. Cada casa só vale uma vez. Sem jogada boa? Corte uma casa (0 ponto), inclusive o General. Uma casa cortada não pode ser usada novamente.']];
+['✍️ Marcar','No fim das jogadas, escolha onde marcar. Cada casa só vale uma vez. Sem jogada boa? Corte uma casa (*, vale 0 ponto), inclusive o General. Uma casa cortada não pode ser usada novamente.']];
 const FC=RULES.map(([h,t],i)=>{const d=document.createElement('div');d.className='fc';const a=document.createElement('h3'),p=document.createElement('p');a.textContent=h;p.textContent=t;d.append(a,p);d.onclick=()=>fanSel(i);$('fcs').appendChild(d);return d});
 function fanSel(s){FC.forEach((c,i)=>{const d=i-s;c.style.transform=d?'translateX('+d*34+'px) rotate('+Math.max(-50,Math.min(50,d*13))+'deg)':'translateY(-26px) scale(1.04)';c.style.zIndex=10-Math.abs(d)})}
 function fanOpen(){$('om').style.display='none';$('fan').style.display='flex';FC.forEach((c,i)=>{c.style.transition='none';c.style.transform='none';c.style.zIndex=10-i});setTimeout(()=>{FC.forEach(c=>c.style.transition='');fanSel(0)},40)}
@@ -1143,7 +1238,7 @@ for(let i=0;i<5;i++)place(i);drawNB();ui();loadWallet();setInterval(paintWallet,
 let lastFrame=performance.now(),lastRender=0,lastAdjust=0,slowFrames=0,fastFrames=0;
 (function loop(){requestAnimationFrame(loop);
   const now=performance.now(),delta=Math.min(100,Math.max(1,now-lastFrame));lastFrame=now;
-  if(compatibleMode){if(R_&&(now-start)/1000>=TT)done();if(writing)writeFrame((now-writing.started)/1000);return}
+  if(graphicsUnavailable)return;if(compatibleMode){if(R_&&(now-start)/1000>=TT)done();if(writing)writeFrame((now-writing.started)/1000);return}
   const tg=G?ang(seatOf(Math.min(writing?writing.player:V,G.players.length-1))):0,d=((tg-camA+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
   const decorMotion=updateDecor(now);
   const motion=!!R_||!!writing||Math.abs(d)>.001||Math.abs(camFocus-cameraFocusTarget())>.01||decorMotion;
