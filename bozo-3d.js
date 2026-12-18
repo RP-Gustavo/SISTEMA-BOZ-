@@ -50,7 +50,7 @@ if(compatibleMode)document.body.classList.add('compat-mode');if(graphicsUnavaila
 $('graphicsMode').value=graphicsPreference;
 $('graphicsMode').onchange=()=>{try{localStorage.setItem('bozo-graphics',$('graphicsMode').value);location.reload()}catch(e){if($('graphicsMode').value==='light')activateCompatible()}};
 function activateCompatible(){if(compatibleMode||graphicsUnavailable)return;if(mobileClient){graphicsUnavailable=true;document.body.classList.add('graphics-unavailable');$('mobileErrorRoom').textContent=G?.rm?'Código para retornar à sala: '+G.rm:'';return}compatibleMode=true;document.body.classList.add('compat-mode');frameDirty=true;ui()}
-let quality=0;try{quality=Number(localStorage.getItem('bozo-quality'))||0}catch{}
+let quality=3;try{const saved=localStorage.getItem('bozo-quality');if(saved!==null&&/^[0-3]$/.test(saved))quality=Number(saved)}catch{}
 $('quality3').selectedIndex=quality;
 $('quality3').onchange=()=>{try{localStorage.setItem('bozo-quality',$('quality3').selectedIndex);location.reload()}catch{}};
 const maxDpr=[Math.min(Math.max(1.2,devicePixelRatio),mobileClient?1.55:smallDevice?1.5:2),1,1.6,2][quality]||1;let renderDpr=maxDpr,frameDirty=true,shadowDirty=true;
@@ -540,13 +540,13 @@ function simulateThrow(bodies){
  G.held.forEach((h,i)=>{if(h){const p=diceTarget(i).applyAxisAngle(UP,-RP.rotation.y);box(p.x,.61,p.z,.61,.61,.61)}});
  const tracks=bodies.map(()=>[]),impacts=[],rb=[],prev=[];
  for(let k=0;k<=176;k++){
+ if(k>0)world.step(1/120);
  bodies.forEach((b,i)=>{
  if(rb[i]||k/120<b.delay)return;
  const d=R_[i],u=d.ax,rot=new T.Quaternion().setFromAxisAngle(UP,-RP.rotation.y).multiply(new T.Quaternion().setFromAxisAngle(u,b.angle)).multiply(d.sq);
- const body=new R.Body({mass:1,shape:new R.Box(new R.Vec3(.59,.59,.59)),position:new R.Vec3(b.x+((i%2)-.5)*1.21,b.y+Math.floor(i/2)*1.05,b.z),quaternion:new R.Quaternion(rot.x,rot.y,rot.z,rot.w),velocity:new R.Vec3(b.vx*.72,b.vy,b.vz*.74),angularVelocity:new R.Vec3(u.x*b.spin,u.y*b.spin,u.z*b.spin),angularDamping:.42});
+ const body=new R.Body({mass:1,shape:new R.Box(new R.Vec3(.59,.59,.59)),position:new R.Vec3(b.x,b.y,b.z),quaternion:new R.Quaternion(rot.x,rot.y,rot.z,rot.w),velocity:new R.Vec3(b.vx,b.vy,b.vz),angularVelocity:new R.Vec3(u.x*b.spin,u.y*b.spin,u.z*b.spin),angularDamping:.42});
  world.addBody(body);rb[i]=body
  });
- world.step(1/120);
  bodies.forEach((b,i)=>{const body=rb[i];if(!body){tracks[i].push([b.x,b.y,b.z,b.angle]);return}
  const p=body.position,v=body.velocity,q=body.quaternion;
  if(prev[i]<-2&&v.y>prev[i]+2)impacts.push({time:k/120,energy:Math.min(1,-prev[i]/9)});prev[i]=v.y;
@@ -595,7 +595,7 @@ function anim(t){
   cupPose(t);
   R_.forEach(r=>{
     const m=DM[r.i],target=r.target;
-    const release=2.32+r.order*.043;
+    const release=r.when;
     if(t<.58+r.order*.045){
       const e=ss(.1+r.order*.045,.58+r.order*.045,t),mouth=RIG.localToWorld(new T.Vector3(0,1.15,0));
       m.position.lerpVectors(r.origin,mouth,e);m.position.y+=Math.sin(e*Math.PI)*.88;
@@ -604,9 +604,15 @@ function anim(t){
       const wobble=ss(.65,1,t)*(1-ss(1.85,2.12,t));
       const angle=t*15+r.i*2.4+r.phase+Math.sin(t*17+r.phase)*.7;
       m.position.copy(RIG.localToWorld(new T.Vector3(Math.sin(angle)*.43*wobble+r.off.x,.08+Math.abs(Math.sin(angle*1.6))*.48*wobble,r.off.z+Math.cos(angle)*.43*wobble)));
+      // Lead the die through the lip, matching position and velocity at release.
+      if(t>release-.115){
+        const dt=t-release,lead=r.release.clone().addScaledVector(r.velocity,dt);
+        lead.y-=11.5*dt*dt;
+        m.position.lerp(lead,ss(release-.115,release,t));
+      }
       m.quaternion.setFromAxisAngle(r.ax,t*19+r.i).multiply(r.sq);
     }else{
-      const p=Math.min(r.path.length-1,Math.max(0,(t-2.32)*120)),k=Math.floor(p),f=p-k,a=r.path[k],b=r.path[Math.min(k+1,r.path.length-1)];
+      const p=Math.min(r.path.length-1,Math.max(Math.round((release-2.32)*120),(t-2.32)*120)),k=Math.floor(p),f=p-k,a=r.path[k],b=r.path[Math.min(k+1,r.path.length-1)];
       const local=new T.Vector3(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f);
       local.applyAxisAngle(UP,RP.rotation.y);
       const settle=ss(3.24,TT-.06,t);m.position.lerpVectors(local,target,settle);
@@ -625,8 +631,18 @@ function play(){
     const dx=(r()-.5)*.25,dz=(r()-.5)*.25;scatterX[i]=dx;scatterZ[i]=dz;
     return {i,order,off,ax,ang:Math.PI*(4+r()*4),yw:r()*6.28,sq:DM[i].quaternion.clone(),origin:DM[i].position.clone(),target:diceTarget(i),curve:(r()-.5)*1.2,curveZ:(r()-.5)*1.2,heightScale:.82+r()*.36,phase:r()*Math.PI*2};
   });
-  R_.forEach(r=>{cupPose(2.32+r.order*.043);r.release=RIG.localToWorld(new T.Vector3(r.off.x,.82,r.off.z))});
-  const bodies=R_.map((d,i)=>{const local=d.release.clone().applyAxisAngle(UP,-RP.rotation.y),target=d.target.clone().applyAxisAngle(UP,-RP.rotation.y);return {x:local.x,y:local.y,z:local.z,vx:(target.x-local.x)*2.5+(r()-.5)*2,vy:1+r()*2,vz:(target.z-local.z)*2.5+(r()-.5)*2,angle:(2.32+i*.043)*19+d.i,spin:10+r()*13,delay:i*.043,active:false,kept:G.held.some(Boolean),support:a=>dieSupport(new T.Quaternion().setFromAxisAngle(d.ax,a).multiply(d.sq))}});
+  // Stagger the exit on physics ticks. The leading pair clears the lip first.
+  const bodies=R_.map((d,i)=>{
+    const delay=[0,3,17,20,34][i]/120,side=R_.length===1||i===4?0:i%2?1:-1;
+    d.when=2.32+delay;cupPose(d.when);
+    const lip=new T.Vector3(side*.68+d.off.x*.12,1.02,d.off.z*.46);
+    d.release=RIG.localToWorld(lip);
+    const local=d.release.clone().applyAxisAngle(UP,-RP.rotation.y);
+    const speed=3.6+r()*1.45,spin=11+r()*8;
+    const vx=side*(1.5+r()*.85)+(r()-.5)*.8,vy=-.55-r()*1.45,vz=-speed;
+    d.velocity=new T.Vector3(vx,vy,vz).applyAxisAngle(UP,RP.rotation.y);
+    return {x:local.x,y:local.y,z:local.z,vx,vy,vz,angle:d.when*19+d.i,spin,delay,active:false,kept:G.held.some(Boolean),support:a=>dieSupport(new T.Quaternion().setFromAxisAngle(d.ax,a).multiply(d.sq))};
+  });
   const sim=simulateThrow(bodies);R_.forEach((d,i)=>d.path=sim.tracks[i]);
   const audio=ac();if(audio)sim.impacts.slice(0,16).forEach(h=>{const time=audio.currentTime+2.32+h.time;tick(time,1300+900*h.energy,3,.18*h.energy,.045);thump(time,170,.08*h.energy)});
   cupPose(0);ui();
