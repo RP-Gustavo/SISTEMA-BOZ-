@@ -5,7 +5,6 @@
 <title>Bozó 3D</title>
 <meta name="claude:search" content="Bozó em 3D, jogo de dados brasileiro parecido com Yahtzee. Mesa de feltro vista de cima em ângulo, com um caderno de folha lisa e o desenho do # para cada jogador, um de frente para o outro, e a câmera muda para o jogador da vez. Uma cumbuca de couro chacoalha cinco dados cor de creme. Joga sozinho, no mesmo aparelho ou online com sala de código e chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#fff;--pan:rgba(30,20,55,.86);--acc:#ffb703;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pan:rgba(10,8,22,.9);color-scheme:dark}}
@@ -145,8 +144,8 @@ html,body{background:#181b16}
 <small>Dados sorteados aleatoriamente, no aparelho ou no servidor em partidas online.</small></div>
 <div class="card" id="lb" style="display:none"><div>Código da sala</div><div id="cod"></div><button class="big sec" id="cp">Copiar código</button><div id="pl"></div><div id="lobbyStake"></div><button class="big" id="st">Começar</button><button class="big sec" id="bk">Voltar</button><small>Envie o código para até 3 amigos (máx. 4 jogadores). Cada um abre o jogo, digita o código em "Entrar". Use o mesmo código para voltar à sala neste navegador, se necessário.</small></div>
 <div class="card" id="en" style="display:none"><h2 id="et"></h2><div id="payout"></div><button class="big" id="again">Menu</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js" integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>
 const T=THREE,$=id=>document.getElementById(id);
 // Rejeição de 252 a 255: cada face tem exatamente 42 representações de byte.
@@ -774,7 +773,7 @@ async function identifyOnline(){
   if(!session?.user?.id)throw Error('Não foi possível identificar o jogador.');
   myId=session.user.id;
 }
-async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data}
+async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw error;if(data&&typeof data.error==='string')throw Error(data.error);return data}
 const fmtChips=n=>Number(n).toLocaleString('pt-BR');
 let walletState=null,walletOffset=0,walletBusy=false,walletError='',walletRequest=0;
 let roomChips={stake:0,pot:0,settled:false,payouts:{}};
