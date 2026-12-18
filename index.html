@@ -269,10 +269,18 @@ body.mobile-ui #om{top:calc(56px + env(safe-area-inset-top));right:8px;z-index:8
 /* Chat permanentemente aberto na sala, compacto em telas pequenas. */
 #rematchStatus{font-size:.83rem;line-height:1.4;color:#ddd5bd}
 #rematchError{font-size:.82rem;color:#f4b9a6}
-#chat{bottom:16px;width:min(360px,27vw)}
+#chat{bottom:16px;width:min(360px,27vw);overflow:hidden}
+#msgs{height:clamp(140px,32vh,320px);min-height:0;max-height:none;flex:0 0 auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+#msgs>div{flex:0 0 auto}
+#msgs:empty::before{content:"Nenhuma mensagem ainda.";color:#c5c4bc;font-size:.82rem;padding:4px 0}
+#chat .rw{flex:0 0 auto}
+#chatHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:0 0 auto;font-size:.8rem;font-weight:700;color:#f2e6cb}
+#chatMin{border:1px solid #a9a59370;background:#ffffff15;color:#f5f0df;border-radius:7px;padding:4px 9px;cursor:pointer;font-size:.75rem}
+#cb{bottom:16px}
+#chat input{min-width:0;flex:1 1 auto}
 body.mobile-ui #ov{z-index:8}
-body.mobile-ui #chat{top:calc(111px + env(safe-area-inset-top));bottom:auto;left:8px;width:min(270px,calc(100vw - 16px));max-height:125px;padding:7px;gap:5px}
-body.mobile-ui #msgs{max-height:58px;font-size:.72rem;gap:2px}
+body.mobile-ui #chat{top:calc(111px + env(safe-area-inset-top));bottom:auto;left:8px;width:min(270px,calc(100vw - 16px));max-height:155px;padding:7px;gap:5px}
+body.mobile-ui #msgs{height:58px;max-height:none;font-size:.72rem;gap:2px}
 body.mobile-ui #chat .big{min-height:34px;padding:5px 8px;font-size:.73rem}
 body.mobile-ui #chat input{padding:6px;height:34px;box-sizing:border-box}
 @media(orientation:landscape) and (max-height:540px){body.mobile-ui #chat{top:auto;bottom:8px;width:min(245px,30vw);max-width:30vw}}
@@ -287,8 +295,8 @@ body.mobile-ui #chat input{padding:6px;height:34px;box-sizing:border-box}
 <div class="card" id="om"><button class="big sec" id="rl">📖 Regras</button><button class="big sec" id="sn">🔊 Som: ligado</button><button class="big sec" id="qt">🏠 Sair para o menu</button><button class="big" id="cl">Continuar jogando</button></div>
 <div id="fan"><div id="fcs"></div><button class="big" id="fx">Fechar</button></div>
 <div class="bot"><div id="belowResult" role="status"></div><div id="hint"></div><div id="touchDice"></div><div class="rw2"><button class="big" id="roll">Jogar</button><button class="big sec" id="stop" style="display:none">Marcar</button><button class="big sec" id="below" aria-pressed="false">Cantar em baixo</button></div></div>
-<button class="big sec" id="cb">💬<span id="bd"></span></button>
-<div class="card" id="chat"><div id="msgs"></div><div class="rw"><input id="mi" maxlength="160" placeholder="Mensagem"><button class="big" id="ms">Enviar</button></div></div>
+<button class="big sec" id="cb" aria-label="Abrir chat">💬 Chat<span id="bd"></span></button>
+<div class="card" id="chat"><div id="chatHead"><span>Chat da sala</span><button id="chatMin" type="button" aria-label="Minimizar chat">Minimizar −</button></div><div id="msgs" role="log" aria-label="Histórico do chat"></div><div class="rw"><input id="mi" maxlength="160" placeholder="Mensagem"><button class="big" id="ms">Enviar</button></div></div>
 <div id="smokePanel"><label for="smokePick">Adereços virtuais</label><select id="smokePick"><option value="off">Sem fumaça</option><option value="cigar">Charuto</option><option value="cigarette">Cigarro</option></select></div>
 <div id="neterr" role="status" aria-live="polite"></div>
 <div id="ov"><div class="card" id="mn" data-mode="online">
@@ -995,7 +1003,7 @@ function ui(){
   if(mobileClient&&!writing&&!busy&&!G.over&&!botTurn()&&mine())$('hint').textContent=G.rolls===0?'Sua vez! Jogue a cumbuca.':G.rolls<3?'Toque nos dados para guardar. Jogue ou marque.':'Escolha onde marcar.';
   pop();scheduleBot();
 }
-function begin(){belowArmed=false;clearBot();clearWrite();pm=null;$('en').style.display='none';$('rematchError').textContent='';$('ov').style.display='none';buildBooks();V=homeView();syncDice();SLM.color.setHex(PC[G.turn%4]);drawNB();ui()}
+function begin(){belowArmed=false;clearBot();clearWrite();pm=null;if(G.mode==='online')openChat();$('en').style.display='none';$('rematchError').textContent='';$('ov').style.display='none';buildBooks();V=homeView();syncDice();SLM.color.setHex(PC[G.turn%4]);drawNB();ui()}
 function newGame(ps,mode){if(graphicsUnavailable)return;G={players:ps,turn:0,d:[0,0,0,0,0],held:[0,0,0,0,0],rolls:0,seq:0,rl:[],over:false,win:[],mode,rm:''};begin()}
 function showEnd(){
   const o=G.players.map((q,i)=>[q.name,tot(q),i]).sort((a,b)=>b[1]-a[1]);
@@ -1081,19 +1089,21 @@ function renderLobby(){
   $('st').style.display=isHost?'':'none';$('st').disabled=pending||lobby.length<2;
 }
 function renderChat(){
-  const m=$('msgs');m.innerHTML='';
+  const m=$('msgs');const atBottom=m.scrollHeight-m.scrollTop-m.clientHeight<24,oldTop=m.scrollTop;m.innerHTML='';
   chatMsgs.forEach(x=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=x.n+': ';d.append(b,document.createTextNode(x.x));m.appendChild(d)});
-  m.scrollTop=m.scrollHeight;
+  m.scrollTop=atBottom?m.scrollHeight:oldTop;
   if($('chat').style.display!=='none'){seen=0;chatLast=chatMsgs.at(-1)?.key||null}
   $('bd').textContent=seen>0?' '+seen:'';
 }
-$('cb').onclick=()=>{if(code){$('chat').style.display='flex';renderChat()}};
+function openChat(){if(!code)return;$('chat').style.display='flex';$('cb').style.display='none';renderChat()}
+$('cb').onclick=openChat;
+$('chatMin').onclick=()=>{if(code){$('chat').style.display='none';$('cb').style.display='block';$('mi').blur?.()}};
 function updateChat(next){
   const last=next.at(-1)?.key||null;
   if(last!==chatLast&&$('chat').style.display==='none'){
     const i=next.findIndex(x=>x.key===chatLast);seen=Math.min(40,seen+(i<0?next.length:next.length-i-1));
   }
-  chatLast=last;chatMsgs=next;renderChat();
+  const changed=next.length!==chatMsgs.length||last!==chatLast;chatLast=last;chatMsgs=next;if(changed)renderChat();
 }
 async function send(){
   const x=$('mi').value.trim().slice(0,160);if(!x||pending||!code)return;
@@ -1120,7 +1130,7 @@ function detachOnline(){
 }
 function goLobby(row){
   code=row.code;roomRev=-1;gameVersion=-1;appliedVersion=-1;deferred=null;
-  isHost=row.host_id===myId;lobby=[];chatMsgs=[];seen=0;chatLast=null;
+  isHost=row.host_id===myId;lobby=[];chatMsgs=[];seen=0;chatLast=null;$('msgs').innerHTML='';$('mi').value='';
   $('mn').style.display='none';$('lb').style.display='flex';$('en').style.display='none';$('ov').style.display='flex';
   $('cb').style.display='none';$('chat').style.display='flex';$('er').textContent='';$('neterr').textContent='';
   unsub.push(detachOnline);
