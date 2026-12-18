@@ -117,6 +117,30 @@ html,body{background:#181b16}
  .bot{left:auto;right:6px;width:min(28vw,225px);padding:0 4px 8px}.bot .rw2{flex-wrap:wrap}#below{flex-basis:100%}#touchDice.active{max-width:215px;gap:3px}#touchDice button{min-width:28px;min-height:32px;font-size:1.2rem}
  #pop{bottom:104px;max-height:calc(100dvh - 115px)}#cb{bottom:12px}#chat{bottom:64px}#potHud,#scoreHud{top:52px}
 }
+/* Interface de entrada: área de jogo em computador, coluna única em telas pequenas */
+#mn{width:min(94vw,940px);padding:24px;gap:15px;background:linear-gradient(145deg,#111d19f8,#1c3027f8);border:1px solid #b89a6066;text-align:left}
+.menuHead{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #b89a6044;padding-bottom:14px}
+.menuBrand{display:flex;align-items:center;gap:12px}.menuDice{width:48px;height:48px;display:grid;place-items:center;background:#ead5a6;color:#273a2d;border-radius:13px;font-size:2rem;box-shadow:inset 0 0 0 1px #fff7}
+.menuHead h2{font-size:1.65rem;letter-spacing:-.04em;margin:0;color:#fbf3df}.menuHead p{margin:2px 0 0;color:#c3c9bb;font-size:.84rem}
+#mn .menuHead .big{box-shadow:none;background:#ffffff0b;color:#e8ddc6;border:1px solid #a58c5c66;padding:10px 14px;font-size:.83rem}
+.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.menuColumn{display:flex;flex-direction:column;gap:12px;min-width:0}
+.menuSection{display:flex;flex-direction:column;gap:10px;border:1px solid #c4b08a29;padding:14px;border-radius:14px;background:#101c17a8}
+.menuSection h3{font-size:.8rem;color:#e2c991;letter-spacing:.08em;text-transform:uppercase;margin:0}
+.menuSection label:not(#stakeRow){font-size:.78rem;color:#c5d0c1}
+#mn #nm,#mn #cd,#mn .pn,#mn select{border:1px solid #a6a39255;background:#f6f2e9;color:#243229;border-radius:9px;font-size:.9rem}
+#mn #nm,#mn .pn{text-align:left}#mn #cd{text-transform:uppercase;letter-spacing:.15em}
+#mn .big{padding:12px 13px;font-size:.91rem;border-radius:9px}
+#mn .menuSection .sec{background:#253d32;color:#f2e8d3;border:1px solid #8b9b7555;box-shadow:none}
+#mn #wallet{gap:9px;background:linear-gradient(130deg,#203f30,#142e24);padding:14px;border-radius:14px}
+#mn #balance{font-size:1.55rem}#mn #claim{padding:10px}
+#mn #er:empty{display:none}#mn #er{color:#f1c5ad;text-align:center}
+#mn .menuFoot{text-align:center;color:#c4cabf;font-size:.75rem}
+#smokePanel{display:none;position:fixed;right:14px;bottom:92px;z-index:4;flex-direction:column;gap:6px;background:#142820ed;color:#d6d8ca;padding:10px;border:1px solid #b59b6766;border-radius:10px;font-size:.72rem;box-shadow:0 4px 18px #0004}
+#smokePick{font:inherit;color:#e8e5d8;background:#213b2f;border:1px solid #b79d6266;border-radius:6px;padding:8px 6px}
+@media(max-width:899px),(pointer:coarse){#smokePanel{display:none!important}}
+@media(max-width:760px),(pointer:coarse){#mn{width:min(100%,420px);padding:14px;gap:10px}.menuGrid{grid-template-columns:1fr;gap:10px}.menuSection{padding:11px;gap:8px}.menuHead{padding-bottom:9px}.menuHead h2{font-size:1.43rem}.menuDice{width:38px;height:38px;font-size:1.5rem}.menuHead p{font-size:.72rem}#mn .menuHead .big{padding:7px 9px}#mn .big{min-height:44px}#mn #wallet{padding:10px}}
+@media(min-width:761px) and (max-height:650px){#mn{padding:14px;gap:9px}.menuSection{padding:10px;gap:7px}.menuHead{padding-bottom:7px}#mn .big{padding:9px 12px}#mn #wallet{padding:10px}}
 </style>
 </head>
 <body>
@@ -129,20 +153,17 @@ html,body{background:#181b16}
 <div class="bot"><div id="belowResult" role="status"></div><div id="hint"></div><div id="touchDice"></div><div class="rw2"><button class="big" id="roll">Jogar</button><button class="big sec" id="stop" style="display:none">Marcar</button><button class="big sec" id="below" aria-pressed="false">Cantar em baixo</button></div></div>
 <button class="big sec" id="cb">💬<span id="bd"></span></button>
 <div class="card" id="chat"><div id="msgs"></div><div class="rw"><input id="mi" maxlength="160" placeholder="Mensagem"><button class="big" id="ms">Enviar</button></div></div>
+<div id="smokePanel"><label for="smokePick">Adereços virtuais</label><select id="smokePick"><option value="off">Sem fumaça</option><option value="cigar">Charuto</option><option value="cigarette">Cigarro</option></select></div>
 <div id="neterr" role="status" aria-live="polite"></div>
 <div id="ov"><div class="card" id="mn">
-<h2>🎲 Bozó</h2>
-<div id="wallet"><div id="walletHead"><span>● Carteira de fichas</span><b id="balance">—</b></div><button class="big" id="claim" disabled>Reivindicar 5.000 fichas</button><div id="claimStatus" role="status" aria-live="polite">Consultando saldo…</div><small>Fichas fictícias, sem valor em dinheiro.</small></div>
-<input id="nm" placeholder="Seu nome" maxlength="12">
-<button class="big" id="b1">Jogar sozinho</button>
-<button class="big" id="botMode">Jogar contra a máquina</button>
-<div class="rw"><select id="np"><option>2</option><option>3</option><option>4</option></select><button class="big" id="b2">Jogar no mesmo aparelho</button></div>
-<div id="nms"></div>
-<label id="stakeRow" for="stake">Entrada por jogador <select id="stake"><option value="100">100 fichas</option><option value="200">200 fichas</option><option value="300">300 fichas</option></select></label><button class="big" id="b3">Online: criar sala</button>
-<div class="rw"><input id="cd" placeholder="CÓDIGO" maxlength="4" autocapitalize="characters"><button class="big" id="b4">Entrar</button></div>
-<button class="big sec" id="rl2">📖 Regras</button>
-<div id="er"></div>
-<small>Dados sorteados aleatoriamente, no aparelho ou no servidor em partidas online.</small></div>
+<div class="menuHead"><div class="menuBrand"><span class="menuDice" aria-hidden="true">⚄</span><div><h2>Bozó 3D</h2><p>Escolha seu modo de jogo</p></div></div><button class="big sec" id="rl2">Regras</button></div>
+<div class="menuGrid"><div class="menuColumn">
+<div class="menuSection"><h3>Seu jogador</h3><label for="nm">Nome</label><input id="nm" placeholder="Seu nome" maxlength="12">
+<button class="big" id="b1">Jogar sozinho</button><button class="big sec" id="botMode">Jogar contra a máquina</button></div>
+<div class="menuSection"><h3>Jogar no mesmo aparelho</h3><div class="rw"><select id="np" aria-label="Quantidade de jogadores"><option>2</option><option>3</option><option>4</option></select><button class="big sec" id="b2">Iniciar partida local</button></div><div id="nms"></div></div></div>
+<div class="menuColumn"><div id="wallet"><div id="walletHead"><span>● Carteira de fichas</span><b id="balance">—</b></div><button class="big" id="claim" disabled>Reivindicar 5.000 fichas</button><div id="claimStatus" role="status" aria-live="polite">Consultando saldo…</div><small>Fichas fictícias, sem valor em dinheiro.</small></div><div class="menuSection"><h3>Multiplayer online</h3><label id="stakeRow" for="stake">Entrada por jogador <select id="stake"><option value="100">100 fichas</option><option value="200">200 fichas</option><option value="300">300 fichas</option></select></label><button class="big" id="b3">Criar sala online</button>
+<div class="rw"><input id="cd" aria-label="Código da sala" placeholder="CÓDIGO" maxlength="4" autocapitalize="characters"><button class="big sec" id="b4">Entrar</button></div></div></div></div>
+<div id="er" role="status"></div><small class="menuFoot">Dados sorteados aleatoriamente • Partidas online validadas pelo servidor</small></div>
 <div class="card" id="lb" style="display:none"><div>Código da sala</div><div id="cod"></div><button class="big sec" id="cp">Copiar código</button><div id="pl"></div><div id="lobbyStake"></div><button class="big" id="st">Começar</button><button class="big sec" id="bk">Voltar</button><small>Envie o código para até 3 amigos (máx. 4 jogadores). Cada um abre o jogo, digita o código em "Entrar". Use o mesmo código para voltar à sala neste navegador, se necessário.</small></div>
 <div class="card" id="en" style="display:none"><h2 id="et"></h2><div id="payout"></div><button class="big" id="again">Menu</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js" integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
@@ -182,10 +203,10 @@ function combo(){const p=G.players[G.turn];for(const k of['fu','seg','qd','gen']
 // ---------- cena: mesa de madeira e feltro, iluminação de estúdio ----------
 const smallDevice=matchMedia('(pointer: coarse)').matches || innerWidth<720;
 let ren;try{ren=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){$('er').textContent='Este navegador não conseguiu abrir o 3D. Ative a aceleração gráfica ou tente outro navegador.';document.querySelectorAll('#mn button').forEach(b=>b.disabled=true);throw e;}
-const maxDpr=Math.min(devicePixelRatio,smallDevice?1.5:1.9);let renderDpr=maxDpr,frameDirty=true,shadowDirty=true;
+const maxDpr=Math.min(devicePixelRatio,smallDevice?1.5:2);let renderDpr=maxDpr,frameDirty=true,shadowDirty=true;
 ren.setPixelRatio(renderDpr);
 ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.outputEncoding=T.sRGBEncoding;
-ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.12;$('v').appendChild(ren.domElement);
+ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.16;$('v').appendChild(ren.domElement);
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(43,1,.1,200),EL=54*Math.PI/180;
 sc.background=new T.Color(0x151714);sc.fog=new T.FogExp2(0x181713,.015);
 function fit(){frameDirty=true;const w=innerWidth,h=innerHeight,a=w/h;ren.setSize(w,h);cam.aspect=a;CD=Math.max(a<1?19:24,(a<1?10.6:9.8)/(2*Math.tan(21.5*Math.PI/180)*a));cam.updateProjectionMatrix()}
@@ -194,13 +215,14 @@ const cameraFocusTarget=()=>busy?1.5:innerWidth/innerHeight<1&&innerHeight<740?5
 let camFocus=3.1,camZoom=1;
 function camUpdate(){const c=Math.cos(camA),s=Math.sin(camA),rz=(x,z)=>[x*c+z*s,-x*s+z*c];
   camFocus+=(cameraFocusTarget()-camFocus)*.055;camZoom+=((busy&&!smallDevice?.95:1)-camZoom)*.05;
-  const [tx,tz]=rz(0,camFocus),[ox,oz]=rz(0,CD*camZoom*Math.cos(EL));
+  const side=desktopDecor.matches&&G&&!G.over?Math.max(.55,Math.min(2.55,(1.62-innerWidth/innerHeight)*7.3)) : 0;
+  const [tx,tz]=rz(side,camFocus),[ox,oz]=rz(0,CD*camZoom*Math.cos(EL));
   cam.position.set(tx+ox,CD*camZoom*Math.sin(EL),tz+oz);cam.lookAt(tx,0,tz)}
-sc.add(new T.HemisphereLight(0xf5f1e5,0x655549,.75));
-const L=new T.DirectionalLight(0xffe2b5,1.45);L.position.set(-7,16,8);L.castShadow=true;
-L.shadow.mapSize.set(smallDevice?1024:2048,smallDevice?1024:2048);L.shadow.radius=4;L.shadow.bias=-.0003;L.shadow.normalBias=.035;
+sc.add(new T.HemisphereLight(0xf9f5ee,0x655549,.83));
+const L=new T.DirectionalLight(0xffebcf,1.65);L.position.set(-7,16,8);L.castShadow=true;
+L.shadow.mapSize.set(smallDevice?1024:2048,smallDevice?1024:2048);L.shadow.radius=2.5;L.shadow.bias=-.0003;L.shadow.normalBias=.035;
 Object.assign(L.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:55});sc.add(L);
-const fill=new T.DirectionalLight(0xb7d9ff,.46);fill.position.set(10,8,-9);sc.add(fill);
+const fill=new T.DirectionalLight(0xd1e8ff,.58);fill.position.set(10,8,-9);sc.add(fill);
 const rim=new T.DirectionalLight(0xffc07a,.27);rim.position.set(-6,7,-12);sc.add(rim);
 const mk=(g,c,r=.7)=>new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:r}));
 const tex=(c,repeatX=1,repeatY=1,srgb=true)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(repeatX,repeatY);t.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());if(srgb)t.encoding=T.sRGBEncoding;return t};
@@ -215,7 +237,7 @@ function woodTexture(){const c=canvas(1024,512),g=c.getContext('2d'),r=prng(9827
   for(let y=0;y<512;y++){const n=(Math.sin(y*.17)+Math.sin(y*.613)*.45+Math.sin(y*.039)*.7)*11;g.fillStyle='rgb('+Math.round(105+n)+','+Math.round(54+n*.7)+','+Math.round(30+n*.5)+')';g.fillRect(0,y,1024,1)}
   for(let i=0;i<1100;i++){const y=r()*512,x=r()*1024,l=50+r()*380,a=(r()-.5)*8;g.strokeStyle=r()>.48?'rgba(26,12,7,.16)':'rgba(230,156,98,.13)';g.lineWidth=.5+r()*1.7;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+l*.25,y+a,x+l*.65,y-a,x+l,y+a*.2);g.stroke()}
   return c}
-const wood=woodTexture(),wmap=tex(wood,2,1),woodMat=new T.MeshStandardMaterial({map:wmap,roughness:.36,metalness:.04,envMapIntensity:.45});
+const wood=woodTexture(),wmap=tex(wood,2,1),woodMat=new T.MeshStandardMaterial({map:wmap,roughness:.31,metalness:.04,envMapIntensity:.55});
 const floorCanvas=canvas(512,512),fg=floorCanvas.getContext('2d');fg.fillStyle='#282923';fg.fillRect(0,0,512,512);
 for(let y=0;y<512;y+=64){fg.fillStyle=y%128?'#292b25':'#242620';fg.fillRect(0,y,512,62);fg.fillStyle='#181a17';fg.fillRect(0,y+62,512,2)}
 const floor=new T.Mesh(new T.PlaneGeometry(150,150),new T.MeshStandardMaterial({map:tex(floorCanvas,18,18),roughness:.97}));floor.rotation.x=-Math.PI/2;floor.position.y=-2;floor.receiveShadow=true;sc.add(floor);
@@ -272,9 +294,9 @@ function setPot(amount){
  frameDirty=shadowDirty=true;
 }
 const feltCanvas=suede();
-const felt=new T.Mesh(new T.PlaneGeometry(20,22),new T.MeshStandardMaterial({map:tex(feltCanvas),bumpMap:tex(feltCanvas,1,1,false),bumpScale:.055,roughness:.97,envMapIntensity:.12}));felt.rotation.x=-Math.PI/2;felt.receiveShadow=true;sc.add(felt);
+const felt=new T.Mesh(new T.PlaneGeometry(20,22),new T.MeshStandardMaterial({map:tex(feltCanvas),bumpMap:tex(feltCanvas,1,1,false),bumpScale:.028,roughness:.91,envMapIntensity:.18}));felt.rotation.x=-Math.PI/2;felt.receiveShadow=true;sc.add(felt);
 function railLeather(){const c=canvas(512,256),g=c.getContext('2d'),r=prng(31);g.fillStyle='#38251d';g.fillRect(0,0,512,256);for(let i=0;i<17000;i++){const a=r();g.fillStyle=a<.55?'rgba(0,0,0,.08)':'rgba(213,160,112,.09)';g.fillRect(r()*512,r()*256,1+r()*2,1+r()*2)}return c}
-const leatherMap=tex(railLeather(),4,1),RM=new T.MeshPhysicalMaterial({map:leatherMap,roughness:.6,clearcoat:.18,envMapIntensity:.32,bumpMap:leatherMap,bumpScale:.05});
+const leatherMap=tex(railLeather(),4,1),RM=new T.MeshPhysicalMaterial({map:leatherMap,roughness:.46,clearcoat:.38,envMapIntensity:.45,bumpMap:leatherMap,bumpScale:.05});
 for(const z of [-11.5,11.5]){
   block(22.2,.8,1.15,.32,RM,0,.29,z);
   block(21.35,.06,.065,.025,brass,0,.65,z-Math.sign(z)*.32);
@@ -287,6 +309,58 @@ for(const x of [-10.5,10.5]){
 }
 // Medalhões discretos nos cantos.
 for(const x of [-10.5,10.5])for(const z of [-11.5,11.5]){const m=new T.Mesh(new T.CylinderGeometry(.19,.19,.045,24),brass);m.position.set(x,.72,z);sc.add(m)}
+// Adereços exclusivamente visuais, sem alterar o resultado de nenhuma partida.
+const desktopDecor=matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)');
+const sideProps=new T.Group();sc.add(sideProps);sideProps.visible=false;
+const propWood=new T.MeshPhysicalMaterial({map:wmap,roughness:.32,clearcoat:.48,metalness:.02});
+const propCeramic=new T.MeshPhysicalMaterial({color:0x202726,roughness:.23,clearcoat:.85,metalness:.08});
+const propGold=new T.MeshStandardMaterial({color:0xc7a064,metalness:.7,roughness:.34});
+const propWhite=new T.MeshStandardMaterial({color:0xf0e9d7,roughness:.78});
+const propFilter=new T.MeshStandardMaterial({color:0xc09054,roughness:.87});
+function propBox(w,h,d,r,mat,x,y,z,parent=sideProps){const m=roundedBlock(w,h,d,r,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
+function propTube(r1,r2,len,mat,x,y,z,parent){const m=new T.Mesh(new T.CylinderGeometry(r1,r2,len,24),mat);m.rotation.z=Math.PI/2;m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+const tray=propBox(3.55,.34,4.65,.14,propWood,0,.03,0);
+const trayLip=propBox(3.46,.07,4.56,.03,propGold,0,.235,0);
+propBox(3.32,.085,4.43,.04,propWood,0,.27,0);
+const ash=new T.Group();ash.position.set(0,.35,-.95);sideProps.add(ash);
+const ashBowl=new T.Mesh(new T.LatheGeometry([new T.Vector2(0,0),new T.Vector2(.83,0),new T.Vector2(1.02,.13),new T.Vector2(1.04,.27),new T.Vector2(.91,.33),new T.Vector2(.68,.18),new T.Vector2(0,.13)],48),propCeramic);ashBowl.castShadow=true;ash.add(ashBowl);
+const ashRim=new T.Mesh(new T.TorusGeometry(.98,.025,8,48).rotateX(Math.PI/2),propGold);ashRim.position.y=.28;ash.add(ashRim);
+const cigarMat=(()=>{const c=canvas(512,128),g=c.getContext('2d'),r=prng(7613);g.fillStyle='#784526';g.fillRect(0,0,512,128);for(let i=0;i<4200;i++){g.strokeStyle=r()<.5?'#c58b5066':'#3c211a55';let x=r()*512,y=r()*128;g.beginPath();g.moveTo(x,y);g.lineTo(x+6+r()*15,y+(r()-.5)*4);g.stroke()}return new T.MeshStandardMaterial({map:tex(c),bumpMap:tex(c,1,1,false),bumpScale:.025,roughness:.82})})();
+const cigar=new T.Group();cigar.position.set(0,.77,-.95);cigar.rotation.y=-.26;sideProps.add(cigar);
+propTube(.135,.142,1.88,cigarMat,0,0,0,cigar);
+propTube(.146,.146,.31,propGold,.49,0,0,cigar);
+propTube(.149,.149,.15,new T.MeshStandardMaterial({color:0x632a25,roughness:.62}),.49,0,0,cigar);
+const cigarTip=propTube(.138,.138,.08,new T.MeshStandardMaterial({color:0x575049,roughness:1,emissive:0xb74115,emissiveIntensity:0}),-.96,0,0,cigar);
+const pack=new T.Group();pack.position.set(.17,.49,.96);pack.rotation.y=.22;sideProps.add(pack);
+const packTex=(()=>{const c=canvas(512,640),g=c.getContext('2d');g.fillStyle='#f2eee4';g.fillRect(0,0,512,640);g.fillStyle='#183c31';g.fillRect(0,0,512,194);g.fillStyle='#c9a45e';g.fillRect(0,192,512,10);g.fillRect(28,225,456,5);g.fillStyle='#193b32';g.font='bold 148px Georgia';g.textAlign='center';g.fillText('gift',256,386);g.fillStyle='#c29c57';g.fillRect(97,419,318,5);g.font='24px sans-serif';g.fillStyle='#32463d';g.fillText('CIGARROS',256,474);g.strokeStyle='#d1b879';g.lineWidth=6;g.strokeRect(20,20,472,600);return tex(c)})();
+const packBase=new T.MeshStandardMaterial({color:0xeee7d7,roughness:.66});
+const packFront=new T.MeshPhysicalMaterial({map:packTex,roughness:.52,clearcoat:.25});
+propBox(1.15,.31,1.58,.065,[packBase,packBase,packFront,packBase,packBase,packBase],0,0,0,pack);
+const cigarette=new T.Group();cigarette.position.set(-.07,.78,1.03);cigarette.rotation.y=.65;sideProps.add(cigarette);
+propTube(.064,.064,.78,propWhite,-.15,0,0,cigarette);propTube(.065,.065,.28,propFilter,.38,0,0,cigarette);
+const cigaretteTip=propTube(.063,.063,.04,new T.MeshStandardMaterial({color:0x77756b,roughness:1,emissive:0xcc531d,emissiveIntensity:0}),-.56,0,0,cigarette);cigarette.visible=false;
+const smokeTex=(()=>{const c=canvas(128,128),g=c.getContext('2d'),r=g.createRadialGradient(64,64,6,64,64,64);r.addColorStop(0,'rgba(225,233,230,.9)');r.addColorStop(.45,'rgba(206,222,218,.35)');r.addColorStop(1,'rgba(206,222,218,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return tex(c)})();
+const wisps=Array.from({length:12},(_,i)=>{const m=new T.Sprite(new T.SpriteMaterial({map:smokeTex,color:0xd4ded9,transparent:true,depthWrite:false,opacity:0}));m.visible=false;sc.add(m);return m});
+let smokeChoice='off',smokeStart=0;
+function setSmoke(choice){smokeChoice=desktopDecor.matches?choice:'off';smokeStart=performance.now();$('smokePick').value=smokeChoice;frameDirty=true;shadowDirty=true}
+$('smokePick').onchange=()=>setSmoke($('smokePick').value);
+function updateDecor(now){
+ const enabled=desktopDecor.matches&&!!G&&!G.over;
+ if(sideProps.visible!==enabled){sideProps.visible=enabled;shadowDirty=frameDirty=true}
+ $('smokePanel').style.display=enabled?'flex':'none';
+ // Tray is just outside the rail, follows the current viewpoint, never overlaps the scores.
+ if(enabled){sideProps.rotation.y=camA;sideProps.position.set(12.9*Math.cos(camA),-.05,-12.9*Math.sin(camA))}
+ const active=enabled&&smokeChoice!=='off',age=((now-smokeStart)%5000)/1000;
+ cigarette.visible=active&&smokeChoice==='cigarette';
+ cigarTip.material.emissiveIntensity=active&&smokeChoice==='cigar'?.7:0;
+ cigaretteTip.material.emissiveIntensity=active&&smokeChoice==='cigarette'?.9:0;
+ const tip=smokeChoice==='cigar'?cigarTip:cigaretteTip;
+ if(active){sideProps.updateMatrixWorld(true);const pos=tip.getWorldPosition(new T.Vector3());
+   wisps.forEach((m,i)=>{const t=age-i*.095;m.visible=t>=0&&t<2.1;if(m.visible){const p=t/2.1;m.position.set(pos.x+Math.sin(t*2.5+i*.42)*(.08+p*.27),pos.y+.12+t*.83,pos.z+.12*t+Math.sin(t*1.9+i)*.09);m.scale.setScalar(.24+p*.7);m.material.opacity=Math.sin(Math.PI*p)*.17;m.material.rotation=t*.35+i*.4}});
+ }else wisps.forEach(m=>m.visible=false);
+ return active&&age<3.3;
+}
+
 // caderno (#)
 const GX=90,GY=76,CW=281,CH=177,GEN_Y=626,GEN_H=116;
 let writing=null,queuedWriting=null;
@@ -303,7 +377,9 @@ function base(){
   bx.beginPath();
   for(let i=1;i<3;i++){bx.moveTo(GX+CW*i,GY);bx.lineTo(GX+CW*i,GY+3*CH)}
   for(let i=1;i<3;i++){bx.moveTo(GX,GY+CH*i);bx.lineTo(GX+3*CW,GY+CH*i)}
-  // Somente as laterais externas das células Duque e Quina.
+  // Fecha Duque, Quina, Full e Quadrada; conserva as demais aberturas.
+  bx.moveTo(GX+CW,GY);bx.lineTo(GX+2*CW,GY);
+  bx.moveTo(GX+CW,GY+3*CH);bx.lineTo(GX+2*CW,GY+3*CH);
   bx.moveTo(GX,GY+CH);bx.lineTo(GX,GY+2*CH);
   bx.moveTo(GX+3*CW,GY+CH);bx.lineTo(GX+3*CW,GY+2*CH);
   bx.stroke();
@@ -446,7 +522,7 @@ function faceTex(n,bump=false){
     g.fillStyle=q;g.beginPath();g.arc(px,py,13,0,Math.PI*2);g.fill()});
   return tex(c,1,1,!bump);
 }
-const DMAT=[3,4,1,6,2,5].map(n=>new T.MeshPhysicalMaterial({map:faceTex(n),bumpMap:faceTex(n,true),bumpScale:.085,roughness:.3,clearcoat:.4,clearcoatRoughness:.25,envMapIntensity:.48}));
+const DMAT=[3,4,1,6,2,5].map(n=>new T.MeshPhysicalMaterial({map:faceTex(n),bumpMap:faceTex(n,true),bumpScale:.055,roughness:.32,clearcoat:.48,clearcoatRoughness:.24,envMapIntensity:.55}));
 function rbox(s,r){const g=new T.BoxGeometry(s,s,s,16,16,16),p=g.attributes.position,n=g.attributes.normal,h=s/2-r,v=new T.Vector3(),c=new T.Vector3();
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);c.set(Math.max(-h,Math.min(h,v.x)),Math.max(-h,Math.min(h,v.y)),Math.max(-h,Math.min(h,v.z)));
     const q=v.clone().sub(c).normalize();v.copy(c).addScaledVector(q,r);p.setXYZ(i,v.x,v.y,v.z);n.setXYZ(i,q.x,q.y,q.z)}return g}
@@ -540,7 +616,7 @@ const HOLD=new T.Vector3(0,2.45,0),HOLD2=new T.Vector3(0,2.9,.08),THR=new T.Vect
 const UP=new T.Vector3(0,1,0);let cupPhase=0;
 function cupPose(t){const p=new T.Vector3();let tilt=0,rock=0,twist=0;
   if(t<.58){p.lerpVectors(HOME,HOLD,ss(0,.58,t));tilt=.18*Math.sin(ss(0,.58,t)*Math.PI)}
-  else if(t<1.9){p.copy(HOLD);const a=ss(.58,.88,t)*(1-ss(1.68,1.9,t));p.x+=Math.sin(t*27+cupPhase)*.23*a;p.y+=Math.sin(t*47)*.18*a;p.z+=Math.cos(t*31+cupPhase)*.27*a;rock=Math.sin(t*35+cupPhase)*.18*a;twist=Math.sin(t*24)*.13*a;tilt=.2*Math.sin(t*29)*a}
+  else if(t<1.9){p.copy(HOLD);const a=ss(.58,.82,t)*(1-ss(1.7,1.9,t)),phase=(t-.58)*21+2.2*Math.sin(t*5+cupPhase);p.x+=a*(.53*Math.sin(phase)+.14*Math.sin(phase*2.1));p.y+=a*(.25*Math.cos(phase*1.45)+.10*Math.sin(phase*2.4));p.z+=a*.38*Math.cos(phase*.88);rock=.33*a*Math.sin(phase+.8);twist=.22*a*Math.sin(phase*.72);tilt=.34*a*Math.cos(phase*1.12)}
   else if(t<2.12){p.lerpVectors(HOLD,HOLD2,ss(1.9,2.12,t));tilt=.35*ss(1.9,2.12,t)}
   else if(t<2.5){p.lerpVectors(HOLD2,THR,ss(2.12,2.5,t));tilt=.35-2.05*ss(2.12,2.38,t)}
   else {p.lerpVectors(THR,HOME,ss(2.5,3.35,t));tilt=-1.7*(1-ss(2.5,2.95,t))}
@@ -554,22 +630,23 @@ function anim(t){
     const release=2.32+r.order*.043;
     if(t<.58+r.order*.045){
       const e=ss(.1+r.order*.045,.58+r.order*.045,t),mouth=RIG.localToWorld(new T.Vector3(0,1.15,0));
-      m.position.lerpVectors(r.origin,mouth,e);m.position.y+=Math.sin(e*Math.PI)*.7;
+      m.position.lerpVectors(r.origin,mouth,e);m.position.y+=Math.sin(e*Math.PI)*.88;
       m.quaternion.setFromAxisAngle(r.ax,e*Math.PI*2).multiply(r.sq);
     }else if(t<release){
       const wobble=ss(.65,1,t)*(1-ss(1.85,2.12,t));
-      const angle=t*11+r.i*2.4+r.phase;
+      const angle=t*15+r.i*2.4+r.phase+Math.sin(t*17+r.phase)*.7;
       m.position.copy(RIG.localToWorld(new T.Vector3(Math.sin(angle)*.43*wobble+r.off.x,.08+Math.abs(Math.sin(angle*1.6))*.48*wobble,r.off.z+Math.cos(angle)*.43*wobble)));
       m.quaternion.setFromAxisAngle(r.ax,t*19+r.i).multiply(r.sq);
     }else{
       const q=Math.min(1,(t-release)/(TT-release-.14));
-      const travel=1-Math.pow(1-q,2.5),tail=1-travel;
+      const travel=1-Math.pow(1-q,1.85),tail=1-travel;
       m.position.lerpVectors(r.release,target,travel);
       m.position.x+=r.curve*Math.sin(Math.PI*q)*tail;
       m.position.z+=r.curveZ*Math.sin(Math.PI*q)*tail;
-      const height=q<.42?Math.sin(Math.PI*q/.42)*1.38:q<.68?Math.sin(Math.PI*(q-.42)/.26)*.52:q<.85?Math.sin(Math.PI*(q-.68)/.17)*.16:0;
+      const bounce=(u,a,b,h)=>{const v=(u-a)/(b-a);return v>=0&&v<=1?4*h*v*(1-v):0};
+      const height=bounce(q,0,.39,1.52)+bounce(q,.39,.65,.57)+bounce(q,.65,.82,.22)+bounce(q,.82,.93,.07);
       m.position.y=SZ/2+Math.max(0,height*r.heightScale)+(r.release.y-SZ/2)*Math.max(0,1-q/.42);
-      const settled=fq(topFace(G,r.i),r.yw),spin=new T.Quaternion().setFromAxisAngle(r.ax,r.ang*(1-q)*(1-q));
+      const settled=fq(topFace(G,r.i),r.yw),spin=new T.Quaternion().setFromAxisAngle(r.ax,r.ang*Math.pow(1-q,1.5));
       m.quaternion.copy(spin.multiply(settled));
     }
   });
@@ -684,7 +761,7 @@ function doRoll(fromBot=false){
   const use=fromBot!==true&&belowArmed;belowArmed=false;
   G.top_d=G.d.map((v,i)=>v?topFace(G,i):0);G.last_below=use;G.raw_d=[null,null,null,null,null];
   G.rolls++;G.seq++;G.rl=[];for(let i=0;i<5;i++)if(!G.held[i]){const raw=rnd6();G.raw_d[i]=raw;G.top_d[i]=raw;G.d[i]=use?7-raw:raw;G.rl.push(i)}
-  if(G.rolls===1&&G.d.every(v=>v===G.d[0])){const p=G.players[G.turn];if(!('gen' in p.S)){p.S.gen=80;p.B.gen=1;queuedWriting={player:G.turn,key:'gen'}}G.over=true;G.win=[G.turn];G.reason='GENERAL de boca! 80 pontos'}
+  if(G.rolls===1&&G.d.every(v=>v===G.d[0])&&!('gen' in G.players[G.turn].S)){const p=G.players[G.turn];p.S.gen=80;p.B.gen=1;queuedWriting={player:G.turn,key:'gen'};G.over=true;G.win=[G.turn];G.reason='GENERAL de boca! 80 pontos'}
   V=homeView();pm=null;play();
 }
 function score(k,fromBot=false){
@@ -706,7 +783,7 @@ function pop(){
     add('Marcar '+c.pts+' pontos',()=>score(c.k),'big');add('Continuar jogando',()=>{pm=null;ui()},'big sec')}
   else{const p=G.players[G.turn],h=document.createElement('div'),g=document.createElement('div');h.textContent='Onde marcar?';g.className='og';e.append(h);if(G.d.some((v,i)=>topFace(G,i)!==v)){const info=document.createElement('div');info.className='score-values';info.textContent='Valores válidos: '+G.d.join(' · ');e.appendChild(info)}e.appendChild(g);
     [0,3,6,1,4,7,2,5,8,10].forEach(i=>{const k=KEY[i];if(k in p.S)return;const[v,b]=calc(k,G.rolls===1);
-      add(LAB2[i]+' · '+(v?v+(b?' (de boca)':''):'riscar'),()=>score(k),'opt'+(v?' hi':''),g)});
+      add(LAB2[i]+' · '+(v?v+(b?' (de boca)':''):'Cortar'),()=>score(k),'opt'+(v?' hi':''),g)});
     if(G.rolls<3)add('Voltar e jogar de novo',()=>{pm=null;ui()},'big sec')}
   e.style.display='flex';
 }
@@ -722,7 +799,7 @@ function paintBelow(){
   if(t.className)G.d.forEach((v,i)=>{const b=document.createElement('button');const top=topFace(G,i);b.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][top];if(top!==v){const label=document.createElement('small');label.textContent='Vale '+v;b.appendChild(label)}b.className=G.held[i]?'keep':'';b.setAttribute('aria-label','Dado '+(i+1)+': topo '+top+', vale '+v+(G.held[i]?', mantido':''));b.disabled=!mine()||pending||G.rolls>=3;b.onclick=()=>toggleDie(i);t.appendChild(b)});
 }
 function ui(){
-  frameDirty=true;paintBelow();
+  frameDirty=true;paintBelow();updateDecor(performance.now());
   if(!G){clearBot();$('scoreHud').className='';$('roll').disabled=true;$('stop').style.display='none';$('hint').textContent='';$('pop').style.display='none';$('chips').innerHTML='';$('opt').style.display='none';return}
   const p=G.players[G.turn];$('scoreHud').className='hud-active';$('hudPts').textContent=tot(G.players[V]||p);$('hudBest').textContent=best;$('chips').innerHTML='';$('opt').style.display='block';
   G.players.forEach((q,i)=>{const b=document.createElement('button');b.textContent=q.name+' · '+tot(q);b.className=(i===G.turn?'a ':'')+(i===V?'v':'');b.onclick=()=>{V=i;ui()};$('chips').appendChild(b)});
@@ -741,7 +818,7 @@ function showEnd(){
   $('payout').textContent=G.mode==='online'&&roomChips.settled?(roomChips.payouts[myId]?'Você recebeu '+fmtChips(roomChips.payouts[myId])+' fichas.':'Pote distribuído aos vencedores.'):'';
   $('mn').style.display=$('lb').style.display='none';$('en').style.display='flex';$('ov').style.display='flex';
 }
-function menu(){belowArmed=false;clearBot();clearWrite();$('om').style.display='none';$('fan').style.display='none';unsub.forEach(f=>f());unsub=[];chatCode='';$('cb').style.display=$('chat').style.display='none';G=null;V=0;busy=false;R_=null;RIG.visible=false;pm=null;buildBooks();drawNB();
+function menu(){setSmoke('off');belowArmed=false;clearBot();clearWrite();$('om').style.display='none';$('fan').style.display='none';unsub.forEach(f=>f());unsub=[];chatCode='';$('cb').style.display=$('chat').style.display='none';G=null;V=0;busy=false;R_=null;RIG.visible=false;pm=null;buildBooks();drawNB();
   $('en').style.display=$('lb').style.display='none';$('mn').style.display='flex';$('ov').style.display='flex';ui();loadWallet()}
 const nm=()=>($('nm').value.trim()||'Jogador').slice(0,12);
 $('b1').onclick=()=>{myName=nm();newGame([{id:myId,name:myName,S:{},B:{}}],'solo')};
@@ -972,10 +1049,10 @@ const RULES=[['🎯 Objetivo','São 10 rodadas por jogador, uma para cada casa d
 ['🎲 Jogadas','Na sua vez você tem até 3 jogadas com 5 dados. Depois de cada jogada, toque nos dados dos números que quer manter na mesa: o resto volta para a cumbuca. Dá para parar antes e marcar.'],
 ['🔢 Números','Ás (1), Duque (2), Terno (3), Quadra (4), Quina (5) e Sena (6): vale a soma dos dados daquele número. Ex.: 3 dados com 6 = 18 pontos.'],
 ['🃏 Combinadas','Full: 3 iguais + 2 iguais de outro número. Seguida: 1-2-3-4-5 ou 2-3-4-5-6. Quadrada: 4 iguais + 1 diferente. General: 5 dados iguais.'],
-['⭐ Pontos','Full 10 · Seguida 20 · Quadrada 30 · General 40. "De boca" (feita na 1ª jogada) vale mais: Full 15 · Seguida 25 · Quadrada 35 · General 80. General de boca vence a partida na hora.'],
+['⭐ Pontos','Full 10 · Seguida 20 · Quadrada 30 · General 40. "De boca" (feita na 1ª jogada) vale mais: Full 15 · Seguida 25 · Quadrada 35 · General 80. General de boca vence a partida na hora se a casa ainda estiver livre.'],
 ['🎲 Cantar em baixo','Antes de cada jogada, ative Cantar em baixo para contar a face oposta dos dados lançados (1 ↔ 6, 2 ↔ 5, 3 ↔ 4). Os dados mantidos não mudam. A opção se desativa após cada lançamento.'],
 ['🪙 Fichas','Reivindique 5.000 fichas no menu a cada 24 horas. Nas salas online, todos contribuem com a mesma entrada ao começar. O vencedor recebe o pote virtual; empates dividem o valor. Os modos locais e contra a máquina são gratuitos.'],
-['✍️ Marcar','No fim das jogadas, escolha onde marcar. Cada casa só vale uma vez. Sem jogada boa? Risque uma casa (0 ponto).']];
+['✍️ Marcar','No fim das jogadas, escolha onde marcar. Cada casa só vale uma vez. Sem jogada boa? Corte uma casa (0 ponto), inclusive o General. Uma casa cortada não pode ser usada novamente.']];
 const FC=RULES.map(([h,t],i)=>{const d=document.createElement('div');d.className='fc';const a=document.createElement('h3'),p=document.createElement('p');a.textContent=h;p.textContent=t;d.append(a,p);d.onclick=()=>fanSel(i);$('fcs').appendChild(d);return d});
 function fanSel(s){FC.forEach((c,i)=>{const d=i-s;c.style.transform=d?'translateX('+d*34+'px) rotate('+Math.max(-50,Math.min(50,d*13))+'deg)':'translateY(-26px) scale(1.04)';c.style.zIndex=10-Math.abs(d)})}
 function fanOpen(){$('om').style.display='none';$('fan').style.display='flex';FC.forEach((c,i)=>{c.style.transition='none';c.style.transform='none';c.style.zIndex=10-i});setTimeout(()=>{FC.forEach(c=>c.style.transition='');fanSel(0)},40)}
@@ -985,7 +1062,8 @@ let lastFrame=performance.now(),lastRender=0,lastAdjust=0,slowFrames=0,fastFrame
 (function loop(){requestAnimationFrame(loop);
   const now=performance.now(),delta=Math.min(100,Math.max(1,now-lastFrame));lastFrame=now;
   const tg=G?ang(seatOf(Math.min(writing?writing.player:V,G.players.length-1))):0,d=((tg-camA+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
-  const motion=!!R_||!!writing||Math.abs(d)>.001||Math.abs(camFocus-cameraFocusTarget())>.01;
+  const decorMotion=updateDecor(now);
+  const motion=!!R_||!!writing||Math.abs(d)>.001||Math.abs(camFocus-cameraFocusTarget())>.01||decorMotion;
   if(!motion&&!frameDirty&&now-lastRender<1000)return;
   if(motion){camA+=d*(1-Math.pow(.92,delta/16.67));camUpdate()}
   else camUpdate();
