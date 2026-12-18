@@ -266,6 +266,16 @@ body.mobile-ui #om{top:calc(56px + env(safe-area-inset-top));right:8px;z-index:8
  body.mobile-ui #hint{font-size:.67rem}
 }
 @media(max-width:360px){body.mobile-ui #mn{padding:11px;gap:8px}body.mobile-ui #mn .menuSection{padding:9px}body.mobile-ui #claim{max-width:125px}body.mobile-ui #touchDice.active{gap:6px}}
+/* Chat permanentemente aberto na sala, compacto em telas pequenas. */
+#rematchStatus{font-size:.83rem;line-height:1.4;color:#ddd5bd}
+#rematchError{font-size:.82rem;color:#f4b9a6}
+#chat{bottom:16px;width:min(360px,27vw)}
+body.mobile-ui #ov{z-index:8}
+body.mobile-ui #chat{top:calc(111px + env(safe-area-inset-top));bottom:auto;left:8px;width:min(270px,calc(100vw - 16px));max-height:125px;padding:7px;gap:5px}
+body.mobile-ui #msgs{max-height:58px;font-size:.72rem;gap:2px}
+body.mobile-ui #chat .big{min-height:34px;padding:5px 8px;font-size:.73rem}
+body.mobile-ui #chat input{padding:6px;height:34px;box-sizing:border-box}
+@media(orientation:landscape) and (max-height:540px){body.mobile-ui #chat{top:auto;bottom:8px;width:min(245px,30vw);max-width:30vw}}
 </style>
 </head>
 <body>
@@ -291,7 +301,7 @@ body.mobile-ui #om{top:calc(56px + env(safe-area-inset-top));right:8px;z-index:8
 <div class="rw"><input id="cd" aria-label="Código da sala" placeholder="CÓDIGO" maxlength="4" autocapitalize="characters"><button class="big sec" id="b4">Entrar</button></div></div></div></div>
 <div id="compatNotice" role="status">Modo leve 2D ativado. Você pode jogar normalmente, inclusive nas mesmas salas online que jogadores em 3D.</div><label class="graphicsChoice" for="graphicsMode">Gráficos <select id="graphicsMode"><option value="auto">Automático (3D ou 2D)</option><option value="light">Modo leve 2D</option></select></label><div id="er" role="status"></div><small class="menuFoot">Dados sorteados aleatoriamente • Partidas online validadas pelo servidor</small></div>
 <div class="card" id="lb" style="display:none"><div>Código da sala</div><div id="cod"></div><button class="big sec" id="cp">Copiar código</button><div id="pl"></div><div id="lobbyStake"></div><button class="big" id="st">Começar</button><button class="big sec" id="bk">Voltar</button><small>Envie o código para até 3 amigos (máx. 4 jogadores). Cada um abre o jogo, digita o código em "Entrar". Use o mesmo código para voltar à sala neste navegador, se necessário.</small></div>
-<div class="card" id="en" style="display:none"><h2 id="et"></h2><div id="payout"></div><button class="big" id="again">Menu</button></div></div>
+<div class="card" id="en" style="display:none"><h2 id="et"></h2><div id="payout"></div><div id="rematchStatus" role="status" aria-live="polite"></div><div id="rematchError" role="alert"></div><button class="big" id="again">Jogar de novo</button><button class="big sec" id="endExit">Sair</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js" integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>
@@ -455,7 +465,7 @@ for(const x of [-10.5,10.5]){
 for(const x of [-10.5,10.5])for(const z of [-11.5,11.5]){const m=new T.Mesh(new T.CylinderGeometry(.19,.19,.045,24),brass);m.position.set(x,.72,z);sc.add(m)}
 // Adereços exclusivamente visuais, sem alterar o resultado de nenhuma partida.
 const desktopDecor=matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)');
-const sideProps=new T.Group();sc.add(sideProps);sideProps.visible=false;
+const sideProps=new T.Group();sc.add(sideProps);sideProps.position.set(12.9,-.05,0);sideProps.rotation.y=0;sideProps.visible=false;
 const propWood=new T.MeshPhysicalMaterial({map:wmap,roughness:.32,clearcoat:.48,metalness:.02});
 const propCeramic=new T.MeshPhysicalMaterial({color:0x202726,roughness:.23,clearcoat:.85,metalness:.08});
 const propGold=new T.MeshStandardMaterial({color:0xc7a064,metalness:.7,roughness:.34});
@@ -492,8 +502,7 @@ function updateDecor(now){
  const enabled=!mobileClient&&!compatibleMode&&desktopDecor.matches&&!!G&&!G.over;
  if(sideProps.visible!==enabled){sideProps.visible=enabled;shadowDirty=frameDirty=true}
  $('smokePanel').style.display=enabled?'flex':'none';
- // Tray is just outside the rail, follows the current viewpoint, never overlaps the scores.
- if(enabled){sideProps.rotation.y=camA;sideProps.position.set(12.9*Math.cos(camA),-.05,-12.9*Math.sin(camA))}
+ // A mesa auxiliar tem posição fixa no mundo 3D, independente da câmera.
  const active=enabled&&smokeChoice!=='off',age=((now-smokeStart)%5000)/1000;
  cigarette.visible=active&&smokeChoice==='cigarette';
  cigarTip.material.emissiveIntensity=active&&smokeChoice==='cigar'?.7:0;
@@ -986,14 +995,14 @@ function ui(){
   if(mobileClient&&!writing&&!busy&&!G.over&&!botTurn()&&mine())$('hint').textContent=G.rolls===0?'Sua vez! Jogue a cumbuca.':G.rolls<3?'Toque nos dados para guardar. Jogue ou marque.':'Escolha onde marcar.';
   pop();scheduleBot();
 }
-function begin(){belowArmed=false;clearBot();clearWrite();$('ov').style.display='none';buildBooks();V=homeView();syncDice();SLM.color.setHex(PC[G.turn%4]);drawNB();ui()}
+function begin(){belowArmed=false;clearBot();clearWrite();pm=null;$('en').style.display='none';$('rematchError').textContent='';$('ov').style.display='none';buildBooks();V=homeView();syncDice();SLM.color.setHex(PC[G.turn%4]);drawNB();ui()}
 function newGame(ps,mode){if(graphicsUnavailable)return;G={players:ps,turn:0,d:[0,0,0,0,0],held:[0,0,0,0,0],rolls:0,seq:0,rl:[],over:false,win:[],mode,rm:''};begin()}
 function showEnd(){
   const o=G.players.map((q,i)=>[q.name,tot(q),i]).sort((a,b)=>b[1]-a[1]);
   if(G.mode==='solo'&&tot(G.players[0])>best&&!G.reason){best=tot(G.players[0]);try{localStorage.setItem('bozo3d-best',best)}catch(e){}}
   $('et').textContent=(G.reason?G.reason+'\n'+G.players[G.win[0]].name+' vence na hora! 🏆\n':G.players.length>1?'🏆 '+G.win.map(j=>G.players[j].name).join(' e ')+' vence!\n':'Fim de jogo!\n')+o.map((x,i)=>(i+1)+'º '+x[0]+': '+x[1]+' pts').join('\n');
   $('payout').textContent=G.mode==='online'&&roomChips.settled?(roomChips.payouts[myId]?'Você recebeu '+fmtChips(roomChips.payouts[myId])+' fichas.':'Pote distribuído aos vencedores.'):'';
-  $('mn').style.display=$('lb').style.display='none';$('en').style.display='flex';$('ov').style.display='flex';
+  $('mn').style.display=$('lb').style.display='none';$('en').style.display='flex';$('ov').style.display='flex';paintEndButtons();
 }
 function menu(){setSmoke('off');belowArmed=false;clearBot();clearWrite();$('om').style.display='none';$('fan').style.display='none';unsub.forEach(f=>f());unsub=[];chatCode='';$('cb').style.display=$('chat').style.display='none';G=null;V=0;busy=false;R_=null;RIG.visible=false;pm=null;buildBooks();drawNB();
   $('en').style.display=$('lb').style.display='none';$('mn').style.display='flex';$('ov').style.display='flex';ui();loadWallet()}
@@ -1003,7 +1012,7 @@ $('botMode').onclick=()=>{myName=nm();newGame([{id:myId,name:myName,S:{},B:{}},{
 function buildNames(){const n=+$('np').value;$('nms').innerHTML='';for(let i=0;i<n;i++){const x=document.createElement('input');x.className='pn';x.maxLength=12;x.placeholder='Nome do jogador '+(i+1);$('nms').appendChild(x)}}
 $('np').onchange=buildNames;buildNames();
 $('b2').onclick=()=>{const a=[...document.querySelectorAll('.pn')].map((x,i)=>({id:'p'+i,name:x.value.trim()||'Jogador '+(i+1),S:{},B:{}}));newGame(a,'local')};
-$('again').onclick=menu;$('bk').onclick=menu;
+$('bk').onclick=menu;
 // ---------- online: Supabase, com estado e regras validados no banco ----------
 const SUPABASE_URL='https://ppemzehuweaafscpiqmm.supabase.co';
 const SUPABASE_KEY='sb_publishable_UgJMpmsSjSNgnBggfKPIvg_AuJu5zy8';
@@ -1034,6 +1043,7 @@ async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(erro
 const fmtChips=n=>Number(n).toLocaleString('pt-BR');
 let walletState=null,walletOffset=0,walletBusy=false,walletError='',walletRequest=0;
 let roomChips={stake:0,pot:0,settled:false,payouts:{}};
+let rematchReady=[],rematchEligible=[];
 function setWallet(w){walletState=w;walletOffset=Date.parse(w.server_now)-Date.now();walletError='';paintWallet()}
 function paintWallet(){
  const w=walletState,remaining=w?Math.max(0,Date.parse(w.next_claim)-Date.now()-walletOffset):0;
@@ -1077,7 +1087,7 @@ function renderChat(){
   if($('chat').style.display!=='none'){seen=0;chatLast=chatMsgs.at(-1)?.key||null}
   $('bd').textContent=seen>0?' '+seen:'';
 }
-$('cb').onclick=()=>{const c=$('chat');c.style.display=c.style.display==='none'?'flex':'none';renderChat()};
+$('cb').onclick=()=>{if(code){$('chat').style.display='flex';renderChat()}};
 function updateChat(next){
   const last=next.at(-1)?.key||null;
   if(last!==chatLast&&$('chat').style.display==='none'){
@@ -1100,18 +1110,19 @@ function controls(){
   $('ms').disabled=pending;
   if(code)renderLobby();
   if(G)ui();
+  if(G?.over)paintEndButtons();
 }
 function detachOnline(){
   epoch++;clearInterval(pollTimer);pollTimer=null;
   if(channel&&sb)sb.removeChannel(channel).catch(()=>{});channel=null;
-  code='';isHost=false;roomRev=-1;gameVersion=-1;appliedVersion=-1;deferred=null;pending=false;pollBusy=false;chatLast=null;
+  rematchReady=[];rematchEligible=[];code='';isHost=false;roomRev=-1;gameVersion=-1;appliedVersion=-1;deferred=null;pending=false;pollBusy=false;chatLast=null;
   $('neterr').textContent='';updateRoomChips({});controls();
 }
 function goLobby(row){
   code=row.code;roomRev=-1;gameVersion=-1;appliedVersion=-1;deferred=null;
   isHost=row.host_id===myId;lobby=[];chatMsgs=[];seen=0;chatLast=null;
   $('mn').style.display='none';$('lb').style.display='flex';$('en').style.display='none';$('ov').style.display='flex';
-  $('cb').style.display='block';$('er').textContent='';$('neterr').textContent='';
+  $('cb').style.display='none';$('chat').style.display='flex';$('er').textContent='';$('neterr').textContent='';
   unsub.push(detachOnline);
   acceptRoom(row);
   const token=epoch,c=code;
@@ -1139,6 +1150,9 @@ function acceptRoom(row){
   roomRev=Number(row.revision);gameVersion=Number(row.game_version);isHost=row.host_id===myId;updateRoomChips(row);
   if(row.status==='closed'){menu();$('er').textContent='A sala foi encerrada pelo anfitrião.';return}
   lobby=row.players||[];renderLobby();updateChat(row.chat||[]);
+  rematchEligible=lobby.filter(p=>row.game_state?.players?.some(q=>q.id===p.id&&!q.left)).map(p=>p.id);
+  rematchReady=(row.rematch_ready||[]).filter(id=>rematchEligible.includes(id));
+  if(G?.over)paintEndButtons();
   if(row.game_state&&gameVersion>appliedVersion){
     if(busy||writing){deferred={state:row.game_state,version:gameVersion};return}
     applyRoomState(row.game_state,gameVersion);
@@ -1148,6 +1162,7 @@ function applyRoomState(s,version){
   if(version<=appliedVersion||!code)return;
   appliedVersion=version;
   if(!G){G=s;begin();if(G.over)showEnd();else if(mine()&&G.rolls>0){pm=G.rolls===3?'c':combo()?'n':null;ui()}return}
+  if(G.over&&!s.over){G=s;begin();return}
   const seq=G.seq,turn=G.turn,mark=newMark(G,s);
   G=s;
   if(G.turn!==turn||G.rolls===0||G.seq!==seq){belowArmed=false;if(G.turn!==turn){V=homeView();pm=null}}
@@ -1193,7 +1208,34 @@ $('cd').onkeydown=e=>{if(e.key==='Enter')enterOnline(false)};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('cp').textContent='Copiado!'}catch(e){$('cp').textContent='Anote: '+code}setTimeout(()=>$('cp').textContent='Copiar código',1800)};
 $('st').onclick=()=>onlineAction('start');
 function leaveOnline(){if(code){if(!pending)onlineAction('leave')}else menu()}
-$('bk').onclick=$('again').onclick=leaveOnline;
+$('bk').onclick=leaveOnline;
+function paintEndButtons(){
+  const online=G?.mode==='online',n=rematchEligible.length,ready=rematchReady.length,mineReady=rematchReady.includes(myId);
+  const waiting=online&&mineReady&&ready<n;
+  $('again').textContent=waiting?'Aguardando jogadores…':online&&mineReady?'Iniciar revanche':'Jogar de novo';
+  $('again').disabled=pending||!!(online&&(n<2||!rematchEligible.includes(myId)||waiting||(roomChips.pot&&!roomChips.settled)));
+  $('endExit').disabled=pending;
+  $('rematchStatus').textContent=online?(n<2?'Os outros jogadores saíram.':(roomChips.stake?'Nova entrada: '+fmtChips(roomChips.stake)+' fichas por jogador. ':'')+ready+'/'+n+' confirmações. A revanche começa com todos de acordo.'):'';
+}
+async function rematchAction(choice){
+  if(!code||pending||!G?.over)return;
+  const token=epoch,c=code;pending=true;$('rematchError').textContent='';controls();
+  try{
+    const row=await rpc('bozo_rematch',{p_code:c,p_version:gameVersion,p_choice:choice});
+    if(token!==epoch)return;
+    if(choice==='leave'){menu();return}
+    acceptRoom(row);
+  }catch(e){if(token===epoch){$('rematchError').textContent=onlineError(e);await refreshRoom()}}
+  finally{if(token===epoch){pending=false;controls()}}
+}
+$('again').onclick=()=>{
+  if(!G?.over||pending||$('again').disabled)return;
+  if(G.mode==='online'){
+    if(!rematchReady.includes(myId)&&roomChips.stake&&!window.confirm('Confirmar revanche? A nova entrada de '+fmtChips(roomChips.stake)+' fichas será descontada somente quando todos aceitarem.'))return;
+    rematchAction('again');
+  }else newGame(G.players.map(p=>({id:p.id,name:p.name,...(p.cpu?{cpu:true}:{}),S:{},B:{}})),G.mode);
+};
+$('endExit').onclick=()=>{if(!G?.over||pending)return;if(G.mode==='online')rematchAction('leave');else menu()};
 function advance(){
   const n=G.players.length;
   for(let i=0;i<n;i++){G.turn=(G.turn+1)%n;const p=G.players[G.turn];if(!p.left&&Object.keys(p.S).length<10)return}
