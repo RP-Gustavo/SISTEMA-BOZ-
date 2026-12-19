@@ -1,8 +1,12 @@
 
 const T=THREE,$=id=>document.getElementById(id);
-// Rejeição de 252 a 255: cada face tem exatamente 42 representações de byte.
-const diceEntropy=new Uint8Array(128);let entropyIndex=diceEntropy.length;
-function rnd6(){for(;;){if(entropyIndex===diceEntropy.length){crypto.getRandomValues(diceEntropy);entropyIndex=0}const v=diceEntropy[entropyIndex++];if(v<252)return 1+v%6}}
+// Mesmo método de bozo_die no servidor. Cada face tem 10.922 valores possíveis.
+const dieWord=new Uint16Array(1);
+function rnd6(){
+  let n;
+  do { n=crypto.getRandomValues(dieWord)[0] } while(n>=65532);
+  return 1+n%6;
+}
 function freshVisualSeed(){return crypto.getRandomValues(new Uint32Array(1))[0]}
 
 const prng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
