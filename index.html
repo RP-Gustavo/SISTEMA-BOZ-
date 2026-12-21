@@ -276,7 +276,7 @@ body.mobile-ui #om{top:calc(56px + env(safe-area-inset-top));right:8px;z-index:8
 #chat .rw{flex:0 0 auto}
 #chatHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:0 0 auto;font-size:.8rem;font-weight:700;color:#f2e6cb}
 #chatMin{border:1px solid #a9a59370;background:#ffffff15;color:#f5f0df;border-radius:7px;padding:4px 9px;cursor:pointer;font-size:.75rem}
-#cb{bottom:16px}
+#cb{bottom:16px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#cb:active{cursor:grabbing}
 #chat input{min-width:0;flex:1 1 auto}
 body.mobile-ui #ov{z-index:8}
 body.mobile-ui #chat{top:calc(111px + env(safe-area-inset-top));bottom:auto;left:8px;width:min(270px,calc(100vw - 16px));max-height:155px;padding:7px;gap:5px}
@@ -373,7 +373,7 @@ body.mobile-ui #cb{left:auto;right:8px;bottom:auto;top:calc(75px + env(safe-area
 <div id="fan"><div id="fcs"></div><button class="big" id="fx">Fechar</button></div>
 <div class="bot"><div id="belowResult" role="status"></div><div id="hint"></div><div id="touchDice"></div><div class="rw2"><button class="big" id="roll">Jogar</button><button class="big sec" id="stop" style="display:none">Marcar</button><button class="big sec" id="below" aria-pressed="false">Cantar em baixo</button></div></div>
 <button class="big sec" id="cb" aria-label="Abrir chat">💬 Chat<span id="bd"></span></button>
-<div class="card" id="chat"><div id="chatHead"><span>Chat da sala</span><button id="chatMin" type="button" aria-label="Minimizar chat">Minimizar −</button></div><div id="msgs" role="log" aria-label="Histórico do chat"></div><div class="rw"><input id="mi" maxlength="160" placeholder="Mensagem"><button class="big" id="ms">Enviar</button></div><div id="reactBar" aria-label="Reações rápidas"><button>😂</button><button>👏</button><button>😎</button><button>🍀</button><button>🔥</button></div></div>
+<div class="card" id="chat"><div id="chatHead"><span>Chat da sala</span><button id="chatMin" type="button" aria-label="Minimizar chat">Minimizar −</button></div><div id="msgs" role="log" aria-label="Histórico do chat"></div><div class="rw"><input id="mi" maxlength="160" placeholder="Mensagem"><button class="big" id="ms">Enviar</button></div><div id="reactBar" aria-label="Reações rápidas"><button>😂</button><button>👏</button><button>😎</button><button>🍀</button><button>🔥</button><button aria-label="Triste">😢</button><button aria-label="Decepcionado">😞</button><button aria-label="Chorando">😭</button></div></div>
 <div id="neterr" role="status" aria-live="polite"></div>
 <div id="celebrate" role="status"></div><div id="watchHud">👁 Espectador <button id="watchExit" class="clubBtn">Sair</button></div>
 <div id="clubOverlay"><div class="card" id="clubCard" role="dialog" aria-label="Clube Bozó"><div class="clubHeader"><h2>Clube Bozó</h2><button class="clubBtn" id="clubRefresh">Atualizar</button><button class="clubBtn" id="clubClose">Fechar</button></div>
@@ -391,6 +391,6 @@ body.mobile-ui #cb{left:auto;right:8px;bottom:auto;top:calc(75px + env(safe-area
 <div class="card" id="en" style="display:none"><h2 id="et"></h2><div id="payout"></div><div id="rematchStatus" role="status" aria-live="polite"></div><div id="rematchError" role="alert"></div><button class="big" id="again">Jogar de novo</button><button class="big sec" id="endExit">Sair</button></div></div>
 <script src="./vendor/supabase-2.120.1.js" integrity="BUILD_supabase-2.120.1.js"></script>
 <script src="./vendor/three-0.128.0.js" integrity="BUILD_three-0.128.0.js"></script>
-<script src="./bozo-3d.js?v=security33"></script>
+<script src="./bozo-3d.js?v=fluido34"></script>
 </body>
 </html>

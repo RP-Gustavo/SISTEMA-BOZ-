@@ -10,6 +10,7 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
-    "audit:security": "npm audit --audit-level=high"
+    "audit:security": "npm audit --audit-level=high",
+    "test:physics": "node scripts/test-physics.mjs"
   }
 }

@@ -4,6 +4,7 @@ const output = 'dist';
 await mkdir(output + '/vendor', { recursive: true });
 await cp('assets', output + '/assets', { recursive: true });
 await cp('bozo-3d.js', output + '/bozo-3d.js');
+await cp('bozo-physics.js', output + '/bozo-physics.js');
 const libs = [
   ['@supabase/supabase-js/dist/umd/supabase.js', 'supabase-2.120.1.js', '@supabase/supabase-js/LICENSE'],
   ['three/build/three.min.js', 'three-0.128.0.js', 'three/LICENSE'],
