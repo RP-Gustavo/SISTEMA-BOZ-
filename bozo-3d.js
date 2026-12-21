@@ -306,8 +306,7 @@ function holdGlass(){
  const v=pts[10];pad(v.x,v.y,v.z,rad,rad,rad);
  const nail=new T.Mesh(cupBall,nailMat);nail.scale.set(.062,.046,.018);nail.position.copy(v);nail.position.z+=(thumb?1:-1)*rad*.9;h.add(nail)
  }
- const sleeve=new T.Mesh(new T.CylinderGeometry(.26,.46,3.7,20),itemCloth);
- sleeve.rotation.x=-1.32;sleeve.position.set(.8,-.105,2.58);h.add(sleeve);sc.add(h);return h
+ h.userData.wrist=new T.Vector3(.79,.39,.72);sc.add(h);return h
 }
 function sip(now){
  const {item,copy,p,q,at}=puff,t=(now-at)/1000,hold=t>.42&&t<3.05;
@@ -316,7 +315,7 @@ function sip(now){
  item.visible=!hold;copy.visible=hold;
  copy.position.lerpVectors(p,view(.035,-1.26,-3.65),lift);copy.position.y+=1.24*Math.sin(lift*Math.PI);
  copy.quaternion.copy(q).slerp(cam.quaternion.clone().multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),.63*tilt)),lift);
- glassHand.position.lerpVectors(view(4,-3,-3),copy.position,reach);glassHand.quaternion.copy(copy.quaternion);glassHand.position.y+=.61*Math.sin(reach*Math.PI);
+ reachItem(glassHand,copy,reach,lift,true);
  const slope=hold?Math.max(-.72,Math.min(.72,-new T.Vector3(0,0,1).applyQuaternion(copy.quaternion).y/Math.max(.45,new T.Vector3(0,1,0).applyQuaternion(copy.quaternion).y)+.085*Math.sin(15*t)*Math.sin(lift*Math.PI))):0;
  const attr=copy.getObjectByName('drink').geometry.attributes.position;
  for(let j=0;j<attr.count;j++)if(liquid.attributes.position.getY(j)>0)attr.setY(j,.23+slope*attr.getZ(j));
@@ -844,9 +843,7 @@ function pinch(){
  function segment(a,b,r,s,mat=itemSkin){const u=new T.Vector3(...a),v=new T.Vector3(...b),m=new T.Mesh(new T.CylinderGeometry(s,r,u.distanceTo(v),20),mat);m.position.lerpVectors(u,v,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.sub(u).normalize());hand.add(m)}
  oval(.47,-.33,.56,.41,.22,.43).rotation.z=-.37;
  oval(.66,-.33,.39,.21,.19,.32);
- segment([.56,-.38,.78],[.84,-.51,1.43],.235,.31);
- segment([.70,-.45,1.12],[.81,-.5,1.37],.31,.34,itemCuff);
- segment([.79,-.5,1.31],[1.55,-.8,3.6],.36,.55,itemCloth);
+ hand.userData.wrist=new T.Vector3(.54,-.34,.77);
  for(let i=0;i<5;i++){
  const x=.39-i*.166,y=-.07-i*.065;
  const pts=i===4?[[.68,-.32,.48],[.75,-.26,.26],[.57,-.18,.06],[.41,-.16,0]]:i===0?[[x,y,.48],[.34,.13,.27],[.29,.195,.04],[.21,.15,-.14]]:[[x,y,.48],[x-.04,y+.06,.19],[x+.015,y-.08,.08],[x+.13,y-.17,.16]];
@@ -857,6 +854,7 @@ function pinch(){
 }
 function endPuff(){
  if(!puff)return;
+ reachArm.root.visible=false;
  puff.item.visible=true;sc.remove(puff.copy);if(puff.drink){puff.copy.getObjectByName('drink').geometry.dispose();glassHand.visible=false}else{puff.tip.material.dispose();gesture.visible=false}wisps.forEach(m=>m.visible=false);puff=null;shadowDirty=frameDirty=true
 }
 function waitingAtTable(){return G?.mode==='online'&&G.players.some(p=>p.id===myId)&&G.players[G.turn]?.id!==myId}
@@ -891,13 +889,9 @@ function updateDecor(now){
  const view=(x,y,z)=>new T.Vector3(x,y,z).applyQuaternion(cam.quaternion).add(cam.position);
  const grab=ss(0,.55,t)*(1-ss(3.4,3.95,t)),lift=ss(.55,1.68,t)*(1-ss(2.24,3.4,t));
  const held=t>=.55&&t<3.4;item.visible=!held;copy.visible=held;gesture.visible=t<3.95;
- copy.position.lerpVectors(p,view(-.14,-.61,-3.16),lift);copy.position.y+=Math.sin(lift*Math.PI)*1.8;
- copy.quaternion.copy(q).slerp(cam.quaternion.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(.04,-.99,-.32))),lift);
- gesture.position.lerpVectors(view(4,-3,-3),copy.position,grab);gesture.quaternion.copy(copy.quaternion);
- if(grips.cigar){
-  // Roll the wrist away from the tray about the actual axis of the shaft.
-  gesture.rotateX(-1.52*(1-lift));gesture.position.y+=.54*Math.sin(grab*Math.PI)
- }
+ copy.position.lerpVectors(p,view(-.14,-.61,-3.16),lift);copy.position.y+=Math.sin(lift*Math.PI)*1.8;copy.position.addScaledVector(new T.Vector3(1,0,0).applyQuaternion(cam.quaternion),(.82-.72*lift)*Math.sin(lift*Math.PI));
+ copy.quaternion.copy(q).slerp(cam.quaternion.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(.04,-.63,-.19))),lift);
+ reachItem(gesture,copy,grab,lift,false);
  tip.material.emissiveIntensity=ss(.8,1.76,t)*(1-ss(2.16,3.25,t))*3.2;
  const ember=tip.getWorldPosition(new T.Vector3());
  wisps.forEach((m,i)=>{const u=(t-(i<4?1.49:2.27)-i*.055)/1.65;m.visible=u>0&&u<1;if(!m.visible)return;
@@ -1304,17 +1298,65 @@ async function loadGrips(){
  }
 }
 function propHand(kind){
- const glass=kind==='whisky',g=new T.Group(),m=gripMesh(kind,itemSkin);fingertips(m,kind,propNails);g.add(m);
- const a=glass?new T.Vector3(.82,.28,.86):new T.Vector3(.72,-.31,1.124);
- const b=glass?new T.Vector3(.95,.15,1.32):new T.Vector3(.89,-.42,1.51);
- const c=glass?new T.Vector3(1.61,-.82,3.8):new T.Vector3(1.76,-.98,3.82);
- const axis=c.clone().sub(b).normalize(),edge=b.clone().addScaledVector(axis,.21);
- function span(p,q,r,s,mat){
-  const dir=q.clone().sub(p),o=new T.Mesh(new T.CylinderGeometry(s,r,dir.length()+.065,24),mat);
-  o.quaternion.setFromUnitVectors(UP,dir.normalize());o.position.lerpVectors(p,q,.5);o.castShadow=o.receiveShadow=true;g.add(o)
- }
- span(a,b,.18,.213,itemSkin);span(b,edge,.232,.252,itemCuff);span(edge,c,.248,.437,itemCloth);
+ const g=new T.Group(),m=gripMesh(kind,itemSkin);fingertips(m,kind,propNails);g.add(m);
+ g.userData.wrist=kind==='whisky'?new T.Vector3(.82,.28,.86):new T.Vector3(.72,-.31,1.124);
  sc.add(g);return g
+}
+// First-person forearm. The grip follows the item, but the elbow stays on
+// the player's side, past the bottom edge even as the view rotates or zooms.
+const reachArm=(()=>{
+ const root=new T.Group(),axis=new T.Vector3(),end=new T.Vector3(),wrist=new T.Vector3(),local=new T.Vector3();
+ const up=new T.Vector3(0,1,0);
+
+ function section(profile,mat){
+  const geo=new T.LatheGeometry(profile.map(([t,r])=>new T.Vector2(r,t)),28);
+  const m=new T.Mesh(geo,mat);m.receiveShadow=true;m.castShadow=true;root.add(m);
+  return m
+ }
+ section([[-.05,.162],[.07,.184],[.19,.185],[.38,.201],[.54,.214],[.59,.213]],itemSkin);
+ section([[.46,.197],[.47,.236],[.50,.252],[.535,.243],[.703,.254],[.72,.267],[.761,.259]],itemCuff);
+ const cloth=section([[0,.239],[.024,.282],[.061,.287],[.091,.272],[.144,.36],[.201,.391],[.218,.378],[.303,.431],[.43,.459],[.58,.46],[.77,.476],[1,.49]],itemCloth);
+ const seam=cloth.geometry.attributes.position;
+ for(let i=0;i<seam.count;i++){
+  const h=seam.getY(i),a=Math.atan2(seam.getX(i),seam.getZ(i)),r=1+.025*Math.sin(6*a+3*h)+.014*Math.sin(13*a-5*h);
+  seam.setXYZ(i,seam.getX(i)*r,h+.012*Math.sin(a*2+h*6)*Math.sin(h*Math.PI),seam.getZ(i)*r)
+ }
+ cloth.geometry.computeVertexNormals();
+ const rest=seam.clone(),bow=new T.Vector3(),inverse=new T.Quaternion();
+ cloth.frustumCulled=false;
+ const joint=new T.Mesh(cupBall,itemSkin);joint.scale.set(.193,.188,.193);root.add(joint);
+ sc.add(root);root.visible=false;
+ return {root,pose(hand){
+  root.visible=hand.visible;
+  wrist.copy(hand.userData.wrist).multiply(hand.scale).applyQuaternion(hand.quaternion).add(hand.position);
+  local.copy(wrist).sub(cam.position).applyQuaternion(cam.quaternion.clone().invert());
+  const depth=Math.max(2,-local.z),z=depth*.44,edge=z*Math.tan(cam.fov*Math.PI/360)/cam.zoom;
+  end.set(1.72+depth*(.43+.207*ss(5,19,depth)),-edge*1.32-1.65,-z).applyQuaternion(cam.quaternion).add(cam.position);
+  end.y=Math.max(1.58,end.y);
+  axis.subVectors(end,wrist);const length=axis.length();axis.normalize();
+  root.position.copy(wrist);root.quaternion.setFromUnitVectors(up,axis);
+  cloth.position.y=.718;
+  const span=Math.max(1,length-.718),bend=ss(3,14,span);
+  bow.set(.86,.61,0).applyQuaternion(cam.quaternion).applyQuaternion(inverse.copy(root.quaternion).invert());
+  // Keep the wrist and far end fixed. The sleeve rounds over the elbow.
+  for(let i=0;i<seam.count;i++){
+   const h=rest.getY(i),t=h<.303?h/.303:(1-h)/.697;
+   const k=bend*t*(1.5-.5*t*t),width=1+bend*(.22*ss(.02,.21,h)+.16*ss(.32,.55,h));
+   seam.setXYZ(i,rest.getX(i)*width+bow.x*k,h*span+bow.y*k,rest.getZ(i)*width+bow.z*k)
+  }
+  seam.needsUpdate=true;cloth.geometry.computeVertexNormals();
+ }}
+})();
+function reachItem(hand,item,reach,lift,glass){
+ const start=new T.Vector3(12.6,-8.7,-12).applyQuaternion(cam.quaternion).add(cam.position);
+ hand.position.lerpVectors(start,item.position,reach);
+ const arc=Math.sin(Math.PI*reach);
+ hand.position.y+=arc*(glass?1.28:1.95);
+ hand.position.addScaledVector(new T.Vector3(1,0,0).applyQuaternion(cam.quaternion),arc*(glass?.73:1.25));
+ hand.quaternion.copy(item.quaternion);
+ if(!glass)hand.rotateX(-(1.46+.06*arc)*(1-lift));
+ hand.rotateZ(-.29*(1-reach));
+ reachArm.pose(hand)
 }
 
 function hand(s){
