@@ -7,7 +7,7 @@
 
 ## Mesa
 
-- O modelo ivory.glb foi criado no Blender para o jogo.
+- O modelo ivory.glb foi construído para o jogo com geometria paramétrica e cavidades circulares.
 - Os materiais e ambientes abaixo foram reduzidos e convertidos para WebP a partir dos originais do [Poly Haven](https://polyhaven.com/license), sob CC0.
 - [Walnut Veneer](https://polyhaven.com/a/walnut_veneer), [Fabric Leather 01](https://polyhaven.com/a/fabric_leather_01), [Brown Leather](https://polyhaven.com/a/brown_leather) e [Denim Fabric](https://polyhaven.com/a/denim_fabric).
 - [Warm Restaurant Night](https://polyhaven.com/a/warm_restaurant_night) e [Brown Photostudio 02](https://polyhaven.com/a/brown_photostudio_02).

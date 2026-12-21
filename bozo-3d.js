@@ -57,7 +57,7 @@ function activateCompatible(){if(compatibleMode||graphicsUnavailable)return;if(m
 let quality=3;try{const saved=localStorage.getItem('bozo-quality');if(saved!==null&&/^[0-3]$/.test(saved))quality=Number(saved)}catch{}
 $('quality3').selectedIndex=quality;
 $('quality3').onchange=()=>{try{localStorage.setItem('bozo-quality',$('quality3').selectedIndex);location.reload()}catch{}};
-const maxDpr=[Math.min(Math.max(1.2,devicePixelRatio),mobileClient?1.55:smallDevice?1.5:2),1,1.35,Math.max(1,Math.min(mobileClient?2.07:1.85,Math.sqrt((mobileClient?1350000:2860000)/(innerWidth*innerHeight))))][quality]||1;let renderDpr=maxDpr,frameDirty=true,shadowDirty=true;
+const maxDpr=[Math.min(Math.max(1.2,devicePixelRatio),mobileClient?1.55:smallDevice?1.5:2),1,1.35,Math.max(1,Math.min(mobileClient?2.45:1.95,Math.sqrt((mobileClient?1840000:2860000)/(innerWidth*innerHeight))))][quality]||1;let renderDpr=maxDpr,frameDirty=true,shadowDirty=true;
 ren.setPixelRatio(renderDpr);
 ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;ren.shadowMap.type=smallDevice?T.PCFShadowMap:T.PCFSoftShadowMap;ren.outputEncoding=T.sRGBEncoding;
 ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.985;$('v').appendChild(ren.domElement);
@@ -131,7 +131,7 @@ function suede(){const S=smallDevice?1024:1536,c=canvas(S,S),g=c.getContext('2d'
   return c}
 // Fichas físicas: três lotes instanciados, texturas de cerâmica e marcações em relevo.
 const pot3D=new T.Group();pot3D.position.set(3.67,.016,0);pot3D.visible=false;sc.add(pot3D);
-const chipGeo=new T.CylinderGeometry(.46,.46,.105,40,1,false);
+const chipGeo=new T.CylinderGeometry(.46,.46,.062,48,1,false);
 function chipMaterial(value,base,light){
   const c=canvas(256,256),g=c.getContext('2d');
   const ring=(rad,col,w)=>{g.beginPath();g.arc(128,128,rad,0,Math.PI*2);g.strokeStyle=col;g.lineWidth=w;g.stroke()};
@@ -150,19 +150,27 @@ const chipBatches=[ [100,'#1b342a','#34734d'],[50,'#962d2b','#d05a45'],[25,'#233
  const m=new T.InstancedMesh(chipGeo,chipMaterial(v,b,l),48);m.count=0;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;pot3D.add(m);return m;
 });
 const potLabelCanvas=canvas(512,144),potLabelCtx=potLabelCanvas.getContext('2d'),potLabelTexture=tex(potLabelCanvas);
-const potLabel=new T.Mesh(new T.PlaneGeometry(2.65,.75),new T.MeshBasicMaterial({map:potLabelTexture,transparent:true,depthWrite:false,toneMapped:false}));
-potLabel.rotation.x=-Math.PI/2;potLabel.position.set(0,.025,1.35);pot3D.add(potLabel);
+const potLabel=new T.Mesh(new T.PlaneGeometry(1.72,.48),new T.MeshBasicMaterial({map:potLabelTexture,transparent:true,depthWrite:false,toneMapped:false}));
+potLabel.rotation.x=-Math.PI/2;potLabel.position.set(0,.025,1.12);pot3D.add(potLabel);
 let shownPot=-1;
+const potStacks=[{x:-.34,z:.4,count:0},{x:.34,z:-.4,count:0}];
+function activePiles(angle){
+ const scale=pot3D.scale.x;
+ return potStacks.filter(a=>a.count>0).map(a=>{
+ const p=new T.Vector3(a.x*scale,0,a.z*scale).applyAxisAngle(UP,pot3D.rotation.y).add(pot3D.position).applyAxisAngle(UP,-angle);
+ return {p,r:.475*scale,h:a.count*.063*scale+.018}
+ })
+}
 function setPot(amount){
  amount=Math.max(0,Math.min(400000,Math.floor(Number(amount))||0));if(shownPot===amount)return;shownPot=amount;
  pot3D.visible=amount>0;chipBatches.forEach(m=>m.count=0);
- const piles=[[-.5,-.48],[.5,-.48],[-.5,.5],[.5,.5]],levels=[0,0,0,0],dummy=new T.Object3D();
+ const dummy=new T.Object3D();potStacks.forEach(a=>a.count=0);
  let remaining=amount,idx=0;
  const values=[100,50,25,1,5,500,1000,5000,10000];
  const cap=[1,5,25,50,100,500,1000,5000,10000].find(v=>amount<=40*v);
  while(remaining>=1){
-   const b=[8,7,6,5,0,1,2,4,3].find(i=>values[i]<=cap&&values[i]<=remaining),v=values[b],m=chipBatches[b],p=idx%4;
-   dummy.position.set(piles[p][0]+Math.sin(idx*4)*.025,.055+levels[p]++*.107,piles[p][1]+Math.cos(idx*5)*.025);dummy.rotation.set(0,idx*.64,0);dummy.updateMatrix();m.setMatrixAt(m.count++,dummy.matrix);remaining-=v;idx++;
+   const b=[8,7,6,5,0,1,2,4,3].find(i=>values[i]<=cap&&values[i]<=remaining),v=values[b],m=chipBatches[b],p=idx%2;
+   dummy.position.set(potStacks[p].x+Math.sin(idx*4)*.011,.032+potStacks[p].count++*.063,potStacks[p].z+Math.cos(idx*5)*.011);dummy.rotation.set(0,idx*.64,0);dummy.updateMatrix();m.setMatrixAt(m.count++,dummy.matrix);remaining-=v;idx++;
  }
  chipBatches.forEach(m=>m.instanceMatrix.needsUpdate=true);
  const g=potLabelCtx;g.clearRect(0,0,512,144);g.fillStyle='#112b23';g.fillRect(12,12,488,120);g.strokeStyle='#d7b77a';g.lineWidth=4;g.strokeRect(12,12,488,120);g.textAlign='center';g.fillStyle='#f6e3b9';g.font='bold 56px sans-serif';g.fillText(amount.toLocaleString('pt-BR'),256,77);g.font='bold 23px sans-serif';g.fillText('FICHAS NO POTE',256,111);potLabelTexture.needsUpdate=true;
@@ -308,7 +316,7 @@ const skinColor=n=>new T.Color(n).convertSRGBToLinear().multiplyScalar(.63);
 const characterBall=new T.SphereGeometry(1,20,14),cloth=new T.MeshStandardMaterial({roughness:.76,envMapIntensity:.33});
 // Rings at anatomical landmarks. Surface detail is built once for each appearance.
 // Local, uncompressed GLB 2.0 assets only. One mesh, tightly packed float attributes and uint16 indices.
-const salon={},clubUrl=name=>'./assets/'+name;
+const salon={},clubUrl=name=>'./assets/'+name+(name==='ivory.glb'?'?v=studio32':'');
 async function clubMesh(name){
  const res=await fetch(clubUrl(name+'.glb'));if(!res.ok)throw Error(name);
  const buf=await res.arrayBuffer(),dv=new DataView(buf),len=dv.getUint32(12,true);
@@ -437,8 +445,8 @@ function portrait3D(head,hair,beard,nose,mouth,eye,skin){
  }
  const skinTex=tex(sheet);skinTex.flipY=false;
  const tone=skins.indexOf(skin),tint=[0xffefdf,0xe4cba9,0xbc926c,0x825033,0x47281e][tone];
- const mat=new T.MeshStandardMaterial({map:skinTex,normalMap:salon.normal,normalScale:new T.Vector2(.36,-.36),color:tint,roughness:.64,envMapIntensity:.32});
- const mesh=new T.Mesh(geo,mat);mesh.userData.portrait=true;head.add(mesh);
+ const mat=new T.MeshStandardMaterial({map:skinTex,normalMap:salon.normal,normalScale:new T.Vector2(.55,-.55),color:tint,roughness:.64,envMapIntensity:.32});
+ const mesh=new T.Mesh(geo,mat);mesh.castShadow=true;mesh.userData.portrait=true;head.add(mesh);
  const eyes=head.userData.eyes=[];
  for(const sign of [-1,1]){
  const c=canvas(256,104),g=c.getContext('2d');
@@ -447,8 +455,8 @@ function portrait3D(head,hair,beard,nose,mouth,eye,skin){
  g.beginPath();g.moveTo(4,61);g.quadraticCurveTo(123,-34,252,55);g.quadraticCurveTo(125,132,4,61);g.fill();
  const iris=g.createRadialGradient(127,58,14,127,58,42);
  iris.addColorStop(0,'#1a1410');iris.addColorStop(.61,['#835f37','#558364','#5987a8','#af8245','#767978'][eye]);iris.addColorStop(1,'#171513');
- g.fillStyle=iris;g.beginPath();g.arc(128,53,41,0,7);g.fill();g.fillStyle='#100e0d';g.beginPath();g.arc(128,53,21,0,7);g.fill();g.fillStyle='#fff';g.fillRect(106,33,11,10);
- const eyeGeo=new T.PlaneGeometry(.35,.134,16,6),p=eyeGeo.attributes.position;
+ g.fillStyle=iris;g.beginPath();g.arc(128,53,41,0,7);g.fill();g.fillStyle='#100e0d';g.beginPath();g.arc(128,53,21,0,7);g.fill();g.fillStyle='#fff';g.fillRect(104,31,14,13);
+ const eyeGeo=new T.PlaneGeometry(.33,.118,16,6),p=eyeGeo.attributes.position;
  for(let j=0;j<p.count;j++){const u=p.getX(j)/.175;p.setY(j,p.getY(j)*(1-.92*u*u));p.setZ(j,.024*(1-u*u)-.055*sign*u)}
  const e=new T.Mesh(eyeGeo,new T.MeshBasicMaterial({map:tex(c)}));e.position.set(sign*.386,.026,1.019);e.userData.portrait=true;head.add(e);eyes.push(e)
  }
@@ -509,11 +517,13 @@ function sculpt(head,hair,beard,nose,mouth,eye,skin){
  const cap=new T.PlaneGeometry(1,1,152,46),v=cap.attributes.position,colors=[];
  for(let i=0;i<v.count;i++){
  const a=v.getX(i)*Math.PI*2,t=v.getY(i)+.5,front=Math.max(0,Math.cos(a)),back=Math.max(0,-Math.cos(a));
- const base=-.12+.942*front**.62+.035*Math.sin(a*6)+.02*rndHair()+(hair===2?.174*Math.sin(3*a)*front:0)-.66*back-(hair===4?1.3*(1-front**.24):0)+.022*Math.sin(5*a);
+ const locks=.087*Math.sin(11*a)+.045*Math.cos(23*a)+.049*rndHair();
+ const base=-.09+.93*front**.65+.06*Math.sin(5*a)+(hair===2?.16*Math.sin(3*a)*front:0)-.66*back+(hair===4?-(1.46+locks)*(1-ss(.04,.57,front))+.22*Math.sin(3*a)*front:.032*Math.sin(11*a));
  const curl=hair===3?.089*Math.cos(a*19+t*12)*Math.sin(t*32-a*6):hair===2?.047*Math.sin(a*9+t*8):.012*Math.sin(a*17+t*8);
  const h=base+(1.55-base)*Math.sin(t*Math.PI/2),r=Math.sqrt(Math.max(.0001,1-(Math.max(0,h-.44)/1.11)**2))*(1.023+(hair===3?.18:hair===4?.129:.034)+curl+.018*Math.sin(36*a+t*13));
- v.setXYZ(i,Math.sin(a)*r-(hair===2?.14*t:.065*t),h+(hair===3?.32:hair===2?.218:.179)*t+curl*t,Math.cos(a)*r*1.156-.116);
- const q=(.345+rndHair()*.45+.22*Math.cos(36*a+t*8))*(.6+t*.45);colors.push(.058*q,.033*q,.023*q)
+ const wave=hair===4?(.055*Math.sin(10*a+h*4)+.095*Math.max(-h,0)+locks*.28):0;
+ v.setXYZ(i,Math.sin(a)*(r+wave)-(hair===2?.16*t:.058*t),h+(hair===3?.32:hair===2?.218:.143)*t+curl*t,Math.cos(a)*(r*1.156+wave)-.116-.18*Math.max(-h,0));
+ const q=(.39+rndHair()*.33+.19*Math.cos(31*a+t*12)+.11*Math.sin(17*a-8*t))*(.74+t*.34);colors.push(.051*q,.033*q,.024*q)
  }
  const strands=canvas(1024,512),d=strands.getContext('2d');d.fillStyle='#91847a';d.fillRect(0,0,1024,512);
  for(let j=0;j<6400;j++){
@@ -527,31 +537,42 @@ function sculpt(head,hair,beard,nose,mouth,eye,skin){
 }
 function person(style){
  const [hair,beard,nose,mouth,eye,shirt,tone]=[...style].map(Number),skin=skins[tone],dark=0x30221b,lip=[0xa65448,0x914338,0x873f38,0x73362d,0x572224][tone],root=new T.Group(),head=new T.Group();
- head.position.y=4.39;head.scale.set(.922,1.01,1.02);root.add(head);
+ head.position.y=4.43;head.scale.set(.861,.968,1.01);root.add(head);
  const batch=new T.InstancedMesh(characterBall,cloth,108);batch.frustumCulled=false;head.add(batch);
  const tmp=new T.Object3D();let n=0;
  function dot(x,y,z,a,b,c,color,rz=0,rx=0){
  tmp.position.set(x,y,z);tmp.scale.set(a,b,c);tmp.rotation.set(rx,0,rz);tmp.updateMatrix();batch.setMatrixAt(n,tmp.matrix);batch.setColorAt(n++,skinColor(color))}
  function oval(x,y,z,a,b,c,color,parent=root){
  const m=new T.Mesh(characterBall,new T.MeshStandardMaterial({color:skinColor(color),roughness:.8}));m.position.set(x,y,z);m.scale.set(a,b,c);parent.add(m);return m}
- const outline=[[1.42,-1.62],[1.59,-.22],[1.64,.41],[1.75,1.29],[1.79,1.81],[1.96,2.22],[1.84,2.43],[1.36,2.52],[.76,2.74],[.62,2.87]];
- const bodyGeo=new T.LatheGeometry(outline.map(([x,y])=>new T.Vector2(x,y)),48);
- const pos=bodyGeo.attributes.position;
+ // One continuous knit surface. The last rows form the ribbed neckline.
+ const outline=[[1.55,-1.62],[1.64,-.22],[1.66,.38],[1.68,.63],[1.72,1.05],[1.74,1.24],[1.76,1.45],[1.78,1.64],[1.81,1.84],[1.85,2.06],[1.87,2.21],[1.81,2.32],[1.65,2.395],[1.36,2.46],[1.03,2.54],[.87,2.597],[.819,2.608],[.815,2.622],[.784,2.65],[.71,2.69],[.648,2.712],[.584,2.697]];
+ const bodyGeo=new T.LatheGeometry(outline.map(([x,y])=>new T.Vector2(x,y)),80);
+ const pos=bodyGeo.attributes.position,colors=[];
  for(let k=0;k<pos.count;k++){
-  const x=pos.getX(k),y=pos.getY(k);
-  pos.setZ(k,pos.getZ(k)*(.563+.013*Math.sin(y*13+Math.abs(x)*3)*Math.abs(x)))
+  const row=k%outline.length,x=pos.getX(k),z=pos.getZ(k),y=pos.getY(k),a=Math.abs(x),u=z/outline[row][0],front=Math.max(0,u),rib=ss(13,19,row);
+  const folds=(.035*Math.sin(y*17+a*6)+.017*Math.sin(y*24-a*4))*ss(.54,1.55,a)*ss(.05,.84,y)*(1-ss(1.6,2.38,y));
+  const drape=.052*Math.sin(x*7+.9*y)*ss(.25,1.25,a)*(1-rib);
+  const dim=1-.32*rib-.19*ss(1.37,1.89,a)-.17*(1-ss(.05,.7,y))+(row===16?-.19:0)+folds*1.8;
+  colors.push(dim,dim,dim);
+  pos.setXYZ(k,x,y-.36*front**3*ss(12,20,row),z*(.57+.458*rib)+front*(folds+drape+.035*Math.sin(y*4)))
  }
+ bodyGeo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  bodyGeo.computeVertexNormals();
  const weave=canvas(256,256),weaver=weave.getContext('2d'),thread=prng(448);
- weaver.fillStyle='#eeeeee';weaver.fillRect(0,0,256,256);
- for(let y=0;y<256;y+=2)for(let x=0;x<256;x+=3){
-  weaver.fillStyle='rgba(30,24,12,'+thread()*.23+')';weaver.fillRect(x+y%3,y,1,2)
+ weaver.fillStyle='#bfbfbd';weaver.fillRect(0,0,256,256);
+ for(let y=0;y<256;y+=4)for(let x=0;x<256;x+=4){
+  const v=148+Math.floor(thread()*64);
+  weaver.fillStyle='rgb('+v+','+v+','+v+')';weaver.fillRect(x,y,4,4);
+  weaver.fillStyle='#ffffff96';weaver.fillRect(x+1,y+1,2,3);weaver.fillStyle='#10121270';weaver.fillRect(x,y,1,3)
  }
- const torso=new T.Mesh(bodyGeo,new T.MeshStandardMaterial({color:skinColor(shirts[shirt]),map:tex(weave,5,2),roughness:.92,side:T.DoubleSide}));
- torso.userData.portrait=true;root.add(torso);
- const neck=new T.Mesh(new T.TorusGeometry(.675,.113,12,56),new T.MeshStandardMaterial({color:skinColor(shirts[shirt]).multiplyScalar(.66),roughness:.91}));
- neck.rotation.x=Math.PI/2-.245;neck.position.set(0,2.795,.045);neck.scale.y=.914;neck.userData.portrait=true;root.add(neck);
- oval(0,2.99,.024,.59,.75,.57,skin);
+ function garment(geo,sleeve=false){
+  const knit=tex(weave,sleeve?1.6:4,1.4);
+  const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:skinColor(shirts[shirt]).multiplyScalar(shirt===4?2.47:1.57),map:knit,bumpMap:knit,bumpScale:.007,roughness:.84,vertexColors:!sleeve,side:T.DoubleSide}));
+  m.userData.portrait=true;m.receiveShadow=true;root.add(m);return m
+ }
+ garment(bodyGeo);
+ const throat=new T.Mesh(new T.CylinderGeometry(.545,.635,1.26,36),new T.MeshStandardMaterial({color:skinColor(skin).multiplyScalar(.76),roughness:.75}));
+ throat.userData.portrait=true;throat.position.set(0,2.864,-.018);root.add(throat);
  sculpt(head,hair,beard,nose,mouth,eye,skin);
  if(!salon.head)for(const side of [-1,1]){
  dot(side*.95,-.16,0,.159,.309,.141,skin,side*.12);
@@ -590,8 +611,8 @@ function person(style){
   const shape=[[-.88,.291,.57],[-.72,.369,.54],[-.67,.346,.51],[-.66,.416,.5],[-.52,.449,.425],[-.45,.418,.4],[-.32,.49,.355],[-.19,.45,.32],[.32,.503,.06],[.58,.53,-.066],[.77,.465,-.14],[.87,.332,-.18],[.912,.08,-.218]];
   const geo=new T.LatheGeometry(shape.map(([y,r])=>new T.Vector2(r,y)),32),p=geo.attributes.position;
   for(let j=0;j<p.count;j++){const y=p.getY(j),k=shape[j%shape.length];p.setXYZ(j,p.getX(j)-side*.195*y,p.getY(j),p.getZ(j)+k[2])}
-  geo.computeVertexNormals();const m=new T.Mesh(geo,new T.MeshStandardMaterial({map:tex(weave,3,2),color:skinColor(shirts[shirt]),roughness:.9,side:T.DoubleSide}));
-  m.position.set(side*1.91,1.39,.5);m.scale.y=1.18;m.userData.portrait=true;root.add(m);return m
+  geo.computeVertexNormals();const m=garment(geo,true);
+  m.position.set(side*1.85,1.39,.5);m.scale.y=1.18;m.userData.portrait=true;root.add(m);return m
  }
  const arm=sleeve(1),hand=palm(1);sleeve(-1);palm(-1);
  return {root,head,arm,hand}
@@ -614,13 +635,13 @@ function readSeats(row){
 function stagePeople(now){
  const key=G&&G.players.length>1?G.players.map((p,i)=>p.id+styleFor(i)).join('/'):'';
  if(key!==actorKey){actors.forEach(discardActor);actors=[];actorKey=key;
- if(key)G.players.forEach((p,i)=>{const a=person(styleFor(i)),angle=ang(seatOf(i));a.root.scale.set(1.49,1.22,1.22);a.root.position.set(13.2*Math.sin(angle),0,13.2*Math.cos(angle));a.root.rotation.y=angle+Math.PI;sc.add(a.root);actors.push(a)})}
+ if(key)G.players.forEach((p,i)=>{const a=person(styleFor(i)),angle=ang(seatOf(i));a.root.scale.set(1.56,1.21,1.26);a.root.position.set(13.2*Math.sin(angle),0,13.2*Math.cos(angle));a.root.rotation.y=angle+Math.PI;sc.add(a.root);actors.push(a)})}
  let active=false;
  actors.forEach((a,i)=>{
  const info=styles[G.players[i].id],t=(now-info?.start)/1000,using=G.players[i].id!==myId&&t>=0&&t<3.5&&['whisky','cigar','cigarette'].includes(info.act);
  a.root.visible=i!==V&&!G.players[i].left;
  const throwing=busy&&G.turn===i;
- a.head.position.y=4.39+.026*Math.sin(now*.002+i);
+ a.head.position.y=4.43+.026*Math.sin(now*.002+i);
  const blink=(now+i*1617)%4450;
  if(a.head.userData.eyes)for(const e of a.head.userData.eyes)e.scale.y=blink<172?Math.max(.024,Math.abs(blink-86)/86):1;
  a.head.rotation.y=.065*Math.sin(now*.0008+i);a.head.rotation.x=-.088+(throwing?.095*Math.sin(now*.007):0);
@@ -636,7 +657,7 @@ function stagePeople(now){
  a.arm.quaternion.setFromUnitVectors(UP,a.hand.position.clone().sub(new T.Vector3(1.84,2,.35)).normalize());
  if(!glass){if(!a.cloud){a.cloud=new T.Sprite(new T.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false}));a.root.add(a.cloud)}
  a.cloud.visible=true;a.cloud.position.set(0,3.5+t*.51,2);a.cloud.scale.setScalar(.6+t*.47);a.cloud.material.opacity=.52*k}
- }else{if(a.cloud)a.cloud.visible=false;a.hand.rotation.x=0;a.hand.position.set(1.86,.754,1.39);a.arm.position.set(1.91,1.39,.5);a.arm.scale.y=1.18;a.arm.quaternion.identity()}
+ }else{if(a.cloud)a.cloud.visible=false;a.hand.rotation.x=0;a.hand.position.set(1.86,.754,1.39);a.arm.position.set(1.85,1.39,.5);a.arm.scale.y=1.18;a.arm.quaternion.identity()}
  });return active
 }
 
@@ -705,7 +726,7 @@ function updateDecor(now){
 const GX=90,GY=76,CW=281,CH=177,GEN_Y=626,GEN_H=116;
 let writing=null,queuedWriting=null;
 // Textura em alta resolução: toda a escrita mantém as coordenadas originais.
-const BOARD_SCALE=smallDevice?(quality===1?1:1.25):1.75;
+const BOARD_SCALE=smallDevice?(quality===1?1:1.5):1.75;
 const BASE=document.createElement('canvas');BASE.width=1024*BOARD_SCALE;BASE.height=768*BOARD_SCALE;
 const bx=BASE.getContext('2d');bx.scale(BOARD_SCALE,BOARD_SCALE);
 const FN=(n,weight=800)=>weight+' '+n+'px Arial, Helvetica, sans-serif';
@@ -931,14 +952,16 @@ function deskHeight(x,z){
 function worldDie(x,z,a){const p=new T.Vector3(x,0,z).applyAxisAngle(UP,a);p.y=SZ/2+deskHeight(p.x,p.z);return p}
 function dieGap(p,q){return Math.hypot(p.x-q.x,p.z-q.z)}
 function restDice(){
+ const piles=pot3D.visible?activePiles(0):[];
  const a=RP.rotation.y,placed=G.held.map((h,i)=>h?diceTarget(i):null).filter(Boolean);
+ 
  for(const d of R_){
   const end=d.path[d.path.length-1],x=end[0],z=end[2];
   let p;
   for(let k=0;k<600;k++){
-   const rad=.152*Math.sqrt(k),phi=2.39996*k;
+   const rad=.11*Math.sqrt(k),phi=2.39996*k;
    p=worldDie(Math.max(-9,Math.min(9,x+rad*Math.cos(phi))),Math.max(-10,Math.min(10,z+rad*Math.sin(phi))),a);
-   if(placed.every(q=>dieGap(p,q)>1.59)&&(!pot3D.visible||dieGap(p,pot3D.position)>2))break
+   if(placed.every(q=>dieGap(p,q)>1.60)&&piles.every(stack=>dieGap(p,stack.p)>stack.r+.801))break
   }
   placed.push(p);d.target=p;landed[d.i]=p;
  }
@@ -963,7 +986,7 @@ function diceTarget(i){
   return new T.Vector3(dx*Math.cos(a)+dz*Math.sin(a),SZ/2+(kept?.14:0),-dx*Math.sin(a)+dz*Math.cos(a));
 }
 function orientPot(){
-  const a=G?ang(seatOf(V)):0,dist=smallDevice?4.28:6.85,z=smallDevice?2.04:6.4;
+  const a=G?ang(seatOf(V)):0,dist=smallDevice?3.89:6.85,z=smallDevice?.76:6.4;
   pot3D.position.x=dist*Math.cos(a)+z*Math.sin(a);pot3D.position.z=z*Math.cos(a)-dist*Math.sin(a);pot3D.rotation.y=a;
 }
 function place(i){const p=diceTarget(i);DM[i].position.copy(p);RING[i].position.set(p.x,p.y-SZ/2+.03,p.z);DM[i].quaternion.copy(fq(disp[i],G?.held[i]?ang(seatOf(G.turn)):yaw[i]))}
@@ -1099,7 +1122,7 @@ if(!compatibleMode&&!graphicsUnavailable&&typeof fetch==='function'){
 function clubThrow(bodies){
  const R=rapier,world=new R.World({x:0,y:-23,z:0});
  try{
- world.timestep=1/120;
+ world.timestep=1/120;world.numSolverIterations=6;
  const az=RP.rotation.y,turn=new T.Quaternion().setFromAxisAngle(UP,az);
  function box(x,y,z,w,h,d,angle=0,elastic=.28){
  world.createCollider(R.ColliderDesc.cuboid(w,h,d).setTranslation(x,y,z).setRotation(new T.Quaternion().setFromAxisAngle(UP,angle)).setFriction(.53).setRestitution(elastic))
@@ -1110,16 +1133,18 @@ function clubThrow(bodies){
  const p=b.grp.position.clone().applyAxisAngle(UP,-az);
  box(p.x,.11,p.z,4.26,.11,3.17,b.grp.rotation.y-.04-az,.21)
  }
- if(pot3D.visible){const p=pot3D.position.clone().applyAxisAngle(UP,-az);box(p.x,.45,p.z,.78,.45,.78)}
+ if(pot3D.visible)for(const {p,h,r} of activePiles(az)){
+ world.createCollider(R.ColliderDesc.cylinder(h/2,r).setTranslation(p.x,h/2,p.z).setFriction(.56).setRestitution(.18))
+ }
  G.held.forEach((h,i)=>{if(h){const p=diceTarget(i).applyAxisAngle(UP,-az);box(p.x,p.y,p.z,.61,.61,.61)}});
  const tracks=bodies.map(()=>[]),impacts=[],rb=[],prev=[];
- for(let k=0;k<=196;k++){
+ for(let k=0;k<=212;k++){
  if(k)world.step();
  bodies.forEach((b,i)=>{
  if(!rb[i]&&k/120>=b.delay){
  const d=R_[i],u=d.ax,q=turn.clone().invert().multiply(new T.Quaternion().setFromAxisAngle(u,b.angle)).multiply(d.sq);
- const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(b.x,b.y,b.z).setRotation(q).setLinvel(b.vx,b.vy,b.vz).setAngvel(u.clone().multiplyScalar(b.spin)).setCcdEnabled(true).setAngularDamping(.53).setLinearDamping(.13));
- world.createCollider(R.ColliderDesc.roundCuboid(.452,.452,.452,.158).setFriction(.49).setRestitution(.405),body);rb[i]=body
+ const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(b.x,b.y,b.z).setRotation(q).setLinvel(b.vx,b.vy,b.vz).setAngvel(u.clone().multiplyScalar(b.spin)).setCcdEnabled(true).setAngularDamping(.86).setLinearDamping(.23));
+ world.createCollider(R.ColliderDesc.roundCuboid(.45,.45,.45,.16).setFriction(.56).setRestitution(.34),body);rb[i]=body
  }
  if(!rb[i]){tracks[i].push([b.x,b.y,b.z,b.angle]);return}
  const p=rb[i].translation(),q=rb[i].rotation(),v=rb[i].linvel().y;
@@ -1158,7 +1183,7 @@ function simulateThrow(bodies){
  const p=book.grp.position.clone().applyAxisAngle(UP,-RP.rotation.y),swap=Math.abs(p.x)>Math.abs(p.z);
  box(p.x,.11,p.z,swap?3.16:4.25,.11,swap?4.25:3.16)
  }
- if(pot3D.visible){const p=pot3D.position.clone().applyAxisAngle(UP,-RP.rotation.y);box(p.x,.5,p.z,.87,.5,.87)}
+ if(pot3D.visible)for(const {p,h,r} of activePiles(RP.rotation.y))box(p.x,h/2,p.z,r,h/2,r)
  G.held.forEach((h,i)=>{if(h){const p=diceTarget(i).applyAxisAngle(UP,-RP.rotation.y);box(p.x,.61,p.z,.61,.61,.61)}});
  const tracks=bodies.map(()=>[]),impacts=[],rb=[],prev=[];
  for(let k=0;k<=176;k++){
@@ -1286,7 +1311,7 @@ function anim(t){
       const p=Math.min(r.path.length-1,Math.max(Math.round((release-2.32)*120),(t-2.32)*120)),k=Math.floor(p),f=p-k,a=r.path[k],b=r.path[Math.min(k+1,r.path.length-1)];
       const local=new T.Vector3(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f);
       local.applyAxisAngle(UP,RP.rotation.y);
-      const settle=ss(r.symmetry?3.69:3.12+r.order*.032,TT-.06,t);m.position.lerpVectors(local,target,ss(3.64,TT-.06,t));
+      const settle=ss(r.symmetry?3.85:3.12+r.order*.032,TT-.06,t);m.position.lerpVectors(local,target,ss(3.51,TT-.075,t));
       const spin=a[4]?a[4].clone().slerp(b[4],f):new T.Quaternion().setFromAxisAngle(r.ax,a[3]+(b[3]-a[3])*f).multiply(r.sq);
       m.quaternion.copy(spin).slerp(fq(topFace(G,r.i),r.yw),settle);m.position.y=Math.max(m.position.y,dieSupport(m.quaternion)+deskHeight(m.position.x,m.position.z));
 
@@ -1313,7 +1338,7 @@ function play(){
     d.sq=new T.Quaternion().setFromAxisAngle(UP,RP.rotation.y).multiply(RIG.quaternion).multiply(d.pose);
     d.release=RIG.localToWorld(d.mouth.clone());
     const local=d.release.clone().applyAxisAngle(UP,-RP.rotation.y);
-    const speed=5.45+r()*6.75-delay*3.3,spin=10+r()*6;d.spin=spin;
+    const speed=5.25+r()*5.18-delay*2.1,spin=8.8+r()*7.3;d.spin=spin;
     const vx=(side*(.76+r()*2.24)+(r()-.5)*3.1)*(innerWidth<innerHeight?.76:1),vy=.46-delay*6+r()*.38,vz=-speed;
     d.velocity=new T.Vector3(vx,vy,vz).applyAxisAngle(UP,RP.rotation.y);
     return {x:local.x,y:local.y,z:local.z,vx,vy,vz,angle:0,spin,delay,active:false,kept:G.held.some(Boolean),support:a=>dieSupport(new T.Quaternion().setFromAxisAngle(d.ax,a).multiply(d.sq))};
@@ -1593,7 +1618,7 @@ function updateRoomChips(row){
  const prev=roomChips;
  roomChips={stake:Number(row.chip_stake)||0,pot:Number(row.chip_pot)||0,settled:!!row.chip_settled,payouts:row.chip_payouts||{}};
  const active=!!roomChips.pot&&!roomChips.settled;
- const compact=(row.players||[]).length>2;pot3D.scale.setScalar(compact?.57:smallDevice?.61:.8);pot3D.position.x=compact?2.64:3.67;potLabel.visible=!compact;orientPot();
+ const compact=(row.players||[]).length>2;pot3D.scale.setScalar(compact?1.39:smallDevice?1.47:1.61);pot3D.position.x=compact?2.64:3.67;potLabel.visible=!compact;orientPot();
  setPot(active?roomChips.pot:0);$('potHud').style.display=active?'block':'none';$('potAmount').textContent=fmtChips(roomChips.pot);anchorChat();
  if(prev.pot!==roomChips.pot||prev.settled!==roomChips.settled)loadWallet();
 }
