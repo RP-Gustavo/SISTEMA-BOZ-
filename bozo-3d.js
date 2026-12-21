@@ -1690,6 +1690,62 @@ function onlineError(e){
  if(e?.code&&e.code!=='P0001'&&!e.bozoSafe)return 'Não foi possível concluir a operação online. Tente novamente.';
  return m.slice(0,220);
 }
+// Optional diagnostics, scoped to this tab. Never collect message bodies or player names.
+const bozoMonitor=(()=>{
+ let enabled=false,timer=0,last=0,loaded=false,serial=0;
+ const fresh=()=>({ms:0,frames:0,requests:0,total:0,e:0,r:0,p:0});
+ let a=fresh();
+ const problem=()=>{if(enabled)a.e++};
+ const reset=()=>{last=0};
+ async function flush(){
+   if(!enabled||!sb||document.hidden||!a.frames&&!a.requests&&!a.e&&!a.r)return;
+   const ticket=serial;
+   try{
+     const session=(await sb.auth.getSession()).data?.session;
+     if(!session||!enabled||serial!==ticket)return;
+     const v=a;a=fresh();last=0;
+     const cap=(n,max=100)=>Math.min(max,Math.max(0,Math.round(n)));
+     const heap=performance.memory?.usedJSHeapSize;
+     const load=performance.getEntriesByType('navigation')[0]?.loadEventEnd;
+     const {error}=await sb.rpc('bozo_metricas',{
+       f:v.frames?Math.max(1,cap(1000*v.frames/v.ms,240)):null,
+       l:v.requests?cap(v.total/v.requests,60000):null,
+       c:!loaded&&load?cap(load,120000):null,
+       e:cap(v.e),r:cap(v.r),p:cap(v.p),m:heap?cap(heap/1048576,16384):null
+     });
+     if(!error&&serial===ticket)loaded=true;
+   }catch{} // A diagnostic failure must never affect a turn.
+ }
+ const btn=document.createElement('button');
+ btn.className='big sec';btn.type='button';btn.id='bozoDiagnostics';
+ function label(){
+   btn.textContent=enabled?'Desativar diagnóstico online':'Ativar diagnóstico online';
+   btn.setAttribute('aria-pressed',String(enabled));
+ }
+ label();$('statsToggle').after(btn);
+ Object.assign($('om').style,{maxHeight:'calc(100dvh - 74px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))',overflowY:'auto'});
+ for(const item of $('om').children)item.style.flexShrink='0';
+ btn.onclick=()=>{
+   if(!enabled&&!window.confirm('Enviar métricas de desempenho online nesta aba? FPS, memória, tempos e contagens de falhas vão ao Supabase a cada 5 minutos. Usamos um código temporário da conta para limitar envios. Retenção de cerca de 24 h. Sem nomes ou conversas nas métricas. Desative aqui a qualquer momento.'))return;
+   enabled=!enabled;serial++;a=fresh();reset();label();
+   clearInterval(timer);
+   if(enabled)timer=setInterval(flush,300000);
+   for(const event of ['error','unhandledrejection'])window[enabled?'addEventListener':'removeEventListener'](event,problem);
+   document[enabled?'addEventListener':'removeEventListener']('visibilitychange',reset);
+ };
+ return {
+   problem,
+   reconnect(){if(enabled)a.r++},
+   request(start){if(enabled){a.requests++;a.total+=performance.now()-start}},
+   frame(now,rolling){
+     if(!enabled)return;
+     if(!rolling){last=0;return}
+     if(last&&now>last){const dt=now-last;a.ms+=dt;a.frames++;if(dt>=250)a.p++}
+     last=now;
+   }
+ };
+})();
+
 let authPromise=null;
 async function authOnline(){
  if(authPromise)return authPromise;
@@ -1704,7 +1760,9 @@ async function identifyOnline(){
   if(!session?.user?.id)throw Error('Não foi possível identificar o jogador.');
   myId=session.user.id;
 }
-async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw error;if(data&&typeof data.error==='string')throw Error(data.error);return data}
+async function rpc(name,args){const began=performance.now();let result;
+ try{result=await sb.rpc(name,args)}catch(err){bozoMonitor.problem();throw err}finally{bozoMonitor.request(began)}
+ const {data,error}=result;if(error){bozoMonitor.problem();throw error}if(data&&typeof data.error==='string')throw Error(data.error);return data}
 const fmtChips=n=>Number(n).toLocaleString('pt-BR');
 let walletState=null,walletOffset=0,walletBusy=false,walletError='',walletRequest=0;
 let roomChips={stake:0,pot:0,settled:false,payouts:{}};
@@ -1850,7 +1908,7 @@ function goLobby(row){
   const token=epoch,c=code;
   channel=sb.channel('bozo-'+c+'-'+crypto.randomUUID())
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rooms',filter:'code=eq.'+c},p=>{if(token===epoch)acceptRoom(p.new)})
-    .subscribe(status=>{if(token===epoch){$('linkState').textContent=status==='SUBSCRIBED'?'● Online':'↻ Reconectando';if(status==='SUBSCRIBED')refreshRoom()}});
+    .subscribe(status=>{if(token===epoch){if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')bozoMonitor.reconnect();$('linkState').textContent=status==='SUBSCRIBED'?'● Online':'↻ Reconectando';if(status==='SUBSCRIBED')refreshRoom()}});
   pollTimer=setInterval(refreshRoom,3000);refreshRoom();
 }
 async function refreshRoom(){
@@ -2142,7 +2200,7 @@ let lastShadowFrame=-100,lastFrame=performance.now(),lastRender=0,lastAdjust=0,s
  // Resolution does not jump back up after each throw. Update expensive
  // shadow maps less frequently than the scene, while dice contact shadows follow every frame.
  if(shadowDirty&&now-lastShadowFrame>=(smallDevice?132:88)){ren.shadowMap.needsUpdate=true;shadowDirty=false;lastShadowFrame=now}
- potLabel.rotation.z=camA-pot3D.rotation.y;updateShadows();try{ren.render(sc,cam)}catch(e){console.warn('Falha da renderização 3D; usando modo leve.',e);activateCompatible()}lastRender=now;frameDirty=false;
+ potLabel.rotation.z=camA-pot3D.rotation.y;updateShadows();try{ren.render(sc,cam);bozoMonitor.frame(now,!!R_)}catch(e){bozoMonitor.problem();console.warn('Falha da renderização 3D; usando modo leve.',e);activateCompatible()}lastRender=now;frameDirty=false;
  if(statsOn){frameCount++;if(now-frameTime>900){$('meter').textContent=Math.round(1000*frameCount/(now-frameTime))+' FPS · '+ren.info.render.calls+' chamadas · '+ren.info.memory.textures+' texturas';frameCount=0;frameTime=now}}
 })();
 if($('avatarOpen')?.addEventListener&&document.querySelector){
