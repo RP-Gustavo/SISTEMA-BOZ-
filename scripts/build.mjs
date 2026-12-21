@@ -19,5 +19,8 @@ for (const [source, name, license] of libs) {
   const digest = 'sha384-' + createHash('sha384').update(data).digest('base64');
   html = html.replace('integrity="BUILD_' + name + '"', 'integrity="' + digest + '"');
 }
+const gameDigest = createHash('sha384').update(await readFile(output + '/bozo-3d.js')).digest('base64');
+html = html.replace('integrity="BUILD_bozo-3d.js"', 'integrity="sha384-' + gameDigest + '"');
 if (html.includes('integrity="BUILD_')) throw new Error('Missing library integrity hash');
 await writeFile(output + '/index.html', html);
+
