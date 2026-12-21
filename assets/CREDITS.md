@@ -11,3 +11,5 @@
 - Os materiais e ambientes abaixo foram reduzidos e convertidos para WebP a partir dos originais do [Poly Haven](https://polyhaven.com/license), sob CC0.
 - [Walnut Veneer](https://polyhaven.com/a/walnut_veneer), [Fabric Leather 01](https://polyhaven.com/a/fabric_leather_01), [Brown Leather](https://polyhaven.com/a/brown_leather) e [Denim Fabric](https://polyhaven.com/a/denim_fabric).
 - [Warm Restaurant Night](https://polyhaven.com/a/warm_restaurant_night) e [Brown Photostudio 02](https://polyhaven.com/a/brown_photostudio_02).
+
+O tronco e as mangas em seated.glb derivam de helper-tights da malha base MakeHuman, CC0 (Data Collection AB, Joel Palmius, Jonas Hauquier e colaboradores). Fonte https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj . Recorte, pose sentada e adaptações para gestos desenvolvidos para Bozó 3D.
