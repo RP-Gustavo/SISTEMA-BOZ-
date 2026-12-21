@@ -49,8 +49,8 @@ function table(bodies,boxes,piles){
    for(let i=0;i<bodies.length;i++){
     const b=bodies[i];
     if(!rb[i]&&k/120>=b.delay){
-     const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(b.x,b.y,b.z).setRotation(b.q).setLinvel(b.vx,b.vy,b.vz).setAngvel(b.ax).setCcdEnabled(true).setAngularDamping(.86).setLinearDamping(.23));
-     world.createCollider(R.ColliderDesc.roundCuboid(.41,.41,.41,.15).setFriction(.56).setRestitution(.34),body);rb[i]=body
+     const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(b.x,b.y,b.z).setRotation(b.q).setLinvel(b.vx,b.vy,b.vz).setAngvel(b.ax).setCcdEnabled(true).setAngularDamping(1.08).setLinearDamping(.31));
+     world.createCollider(R.ColliderDesc.roundCuboid(.41,.41,.41,.15).setFriction(.62).setRestitution(.29),body);rb[i]=body
     }
     if(!rb[i]){tracks[i].push([b.x,b.y,b.z,0]);continue}
     const p=rb[i].translation(),q=rb[i].rotation(),v=rb[i].linvel().y;
