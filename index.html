@@ -560,8 +560,8 @@ body #ov:has(#lobbyHome:not([style*="display: none"])){padding:0;align-items:fle
 <p class="muted" id="authInfo">Salve seu histórico online e acompanhe suas vitórias.</p>
 <div id="social" hidden><button id="googleAuth" hidden>Entrar com Google</button><button id="appleAuth" hidden>Entrar com Apple</button></div>
 <form id="accountForm" method="post">
-<label>E-mail<input type="email" id="loginEmail" autocomplete="email" maxlength="254" required placeholder="Gmail, iCloud ou outro e-mail"></label>
-<label>Senha<span class="pass"><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Sua senha" maxlength="128"><button type="button" id="reveal">Mostrar</button></span></label>
+<label>E-mail<input type="email" id="loginEmail" spellcheck="false" autocapitalize="none" autocomplete="username" maxlength="254" required placeholder="Gmail, iCloud ou outro e-mail"></label>
+<label>Senha<span class="pass"><input id="loginPassword" spellcheck="false" autocapitalize="none" type="password" required autocomplete="current-password" placeholder="Sua senha" maxlength="128"><button type="button" id="reveal">Mostrar</button></span></label>
 <button class="cta" id="authSubmit" disabled>Entrar</button>
 </form>
 <p id="authMsg" role="status"></p>
@@ -574,7 +574,7 @@ body #ov:has(#lobbyHome:not([style*="display: none"])){padding:0;align-items:fle
 <div class="rowTitle"><span id="accountKind" class="kicker">CONVIDADO</span><button id="leaveAccount">Entrar</button></div>
 <p id="identityInfo" class="muted"></p>
 <div class="persona"><div id="portraitFrame"><canvas id="faceTile" width="240" height="240" aria-label="Prévia do personagem"></canvas><span id="faceFallback">⚄</span></div>
-<div><label for="nm">Nome na mesa</label><input id="nm" placeholder="Seu nome" maxlength="12" autocomplete="nickname"><button id="avatarOpen">Editar personagem <span>↗︎</span></button></div></div>
+<div><label for="nm">Nome na mesa</label><input id="nm" placeholder="Apelido público" maxlength="12" autocomplete="off"><button id="avatarOpen">Editar personagem <span>↗︎</span></button></div></div>
 <div id="wallet"><div id="walletHead"><span>Saldo de fichas</span><b id="balance">—</b></div><button class="big" id="claim" disabled>Resgatar 5.000 fichas</button><div id="claimStatus" role="status" aria-live="polite">Consultando saldo…</div><small>Fichas fictícias, sem valor em dinheiro.</small></div>
 </section>
 <section class="playcard"><h2>Escolha sua partida</h2>
@@ -592,7 +592,7 @@ body #ov:has(#lobbyHome:not([style*="display: none"])){padding:0;align-items:fle
 <div class="card" id="en" style="display:none"><h2 id="et"></h2><div id="payout"></div><div id="rematchStatus" role="status" aria-live="polite"></div><div id="rematchError" role="alert"></div><button class="big" id="again">Jogar de novo</button><button class="big sec" id="endExit">Sair</button></div></div>
 <script src="./vendor/supabase-2.120.1.js" integrity="BUILD_supabase-2.120.1.js"></script>
 <script src="./vendor/three-0.128.0.js" integrity="BUILD_three-0.128.0.js"></script>
-<script src="./bozo-3d.js?v=access41"></script>
+<script src="./bozo-3d.js?v=privacy42" integrity="BUILD_bozo-3d.js"></script>
 </body>
 </html>
 
