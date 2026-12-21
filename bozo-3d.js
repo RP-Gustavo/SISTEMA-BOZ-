@@ -17,7 +17,7 @@ const LAB2=LAB;
 const INK=['#b02a63','#1f4fc4','#c26a00','#168a7e'],PC=[0xd94f8a,0x3a86ff,0xff9f1c,0x2ec4b6];
 const SEATS=[[0],[0,2],[0,1,2],[0,1,2,3]],RD=6.6,ang=k=>-k*Math.PI/2;
 let pm=null,G=null,V=0,busy=false,disp=[1,2,3,4,5],R_=null,start=0,db=null,myId='l'+Math.random().toString(36).slice(2),myName='',best=0,unsub=[],lobby=[],chatCode='',chatMsgs=[],seen=0,camA=0,CD=26;
-try{best=+localStorage.getItem('bozo3d-best')||0}catch(e){}
+
 
 const tot=p=>Object.values(p.S).reduce((a,b)=>a+b,0),clone=o=>JSON.parse(JSON.stringify(o));
 const mine=()=>G&&G.mode!=='spectator'&&(G.mode==='bot'?!G.players[G.turn].cpu:G.mode!=='online'||G.players[G.turn].id===myId);
@@ -40,7 +40,7 @@ function combo(){const p=G.players[G.turn];for(const k of['fu','seg','qd','gen']
 const mobileClient=matchMedia('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
 const smallDevice=mobileClient||innerWidth<720;
 if(mobileClient)document.body.classList.add('mobile-ui');
-function mobileMode(mode){$('mn').setAttribute('data-mode',mode);for(const [id,v] of [['modeSolo','solo'],['modeLocal','local'],['modeOnline','online']])$(id).setAttribute('aria-pressed',String(mode===v))}
+function mobileMode(mode){$('lobbyHome').setAttribute('data-mode',mode);for(const [id,v] of [['modeSolo','solo'],['modeLocal','local'],['modeOnline','online']])$(id).setAttribute('aria-pressed',String(mode===v))}
 $('modeSolo').onclick=()=>mobileMode('solo');$('modeLocal').onclick=()=>mobileMode('local');$('modeOnline').onclick=()=>mobileMode('online');
 $('retry3D').onclick=()=>location.reload();
 
@@ -313,7 +313,7 @@ const styleFields=[
 const shirts=[0x14635c,0x822839,0xcaa777,0x21365d,0x30333b],skins=[0xf6c4a3,0xe1a178,0xba7752,0x895137,0x573226];
 let look='1311011',styles={},actors=[],actorKey='',preview=null;
 const validLook=x=>typeof x==='string'&&/^[0-4]{7}$/.test(x);
-try{const v=localStorage.getItem('bozo-look');if(validLook(v))look=v}catch{}
+
 const skinColor=n=>new T.Color(n).convertSRGBToLinear().multiplyScalar(.63);
 const characterBall=new T.SphereGeometry(1,20,14),cloth=new T.MeshStandardMaterial({roughness:.76,envMapIntensity:.33});
 // Rings at anatomical landmarks. Surface detail is built once for each appearance.
@@ -392,7 +392,7 @@ async function loadClub(){
  Object.assign(salon,{head,hand,skin,normal});actorKey='@';skin.flipY=normal.flipY=false;
  // Keep the articulated wall-following grip. The sculpted open palm asset is
  // reserved for resting hands; bending its vertices around the cup distorted fingers.
- if($('customize').open)salon.preview?.()
+ if($('customize').open||home.dataset.page==='play'&&!G)salon.preview?.()
  })
  ];
  await Promise.allSettled(tasks.map(t=>t.then(dirtyClub).catch(e=>console.warn('Modo de reserva',e))));
@@ -1658,17 +1658,17 @@ function showEnd(){
   if(!G._celebrated){G._celebrated=true;celebrate("🏆 Fim da partida",2100,true)}
   const o=G.players.map((q,i)=>[q.name,tot(q),i]).sort((a,b)=>b[1]-a[1]);
   if(G.mode==='online')loadProfile();
-  if(G.mode==='solo'&&tot(G.players[0])>best&&!G.reason){best=tot(G.players[0]);try{localStorage.setItem('bozo3d-best',best)}catch(e){}}
+  if(memberId&&G.mode==='solo'&&tot(G.players[0])>best&&!G.reason){best=tot(G.players[0]);try{localStorage.setItem('bozo3d-best:'+memberId,best)}catch(e){}}
   $('et').textContent=(G.reason?G.reason+'\n'+G.players[G.win[0]].name+' vence na hora! 🏆\n':G.players.length>1?'🏆 '+G.win.map(j=>G.players[j].name).join(' e ')+' vence!\n':'Fim de jogo!\n')+o.map((x,i)=>(i+1)+'º '+x[0]+': '+x[1]+' pts').join('\n');
   $('payout').textContent=G.mode==='online'&&roomChips.settled?(roomChips.payouts[myId]?'Você recebeu '+fmtChips(roomChips.payouts[myId])+' fichas.':'Pote distribuído aos vencedores.'):'';
-  $('mn').style.display=$('lb').style.display='none';$('en').style.display='flex';$('ov').style.display='flex';paintEndButtons();
+  $('lobbyHome').style.display=$('lb').style.display='none';$('en').style.display='flex';$('ov').style.display='flex';paintEndButtons();
 }
 function menu(){slide=[];closeVoice();setScene('club');resetLanding();styles={};closeClub();endPuff();belowArmed=false;clearBot();clearWrite();$('om').style.display='none';$('fan').style.display='none';unsub.forEach(f=>f());unsub=[];chatCode='';$('cb').style.display=$('chat').style.display='none';G=null;V=0;busy=false;R_=null;RIG.visible=false;CUP_HANDS.forEach(h=>h.arm.forEach(m=>m.visible=false));pm=null;buildBooks();drawNB();
-  $('en').style.display=$('lb').style.display='none';$('mn').style.display='flex';$('ov').style.display='flex';ui();loadWallet()}
+  $('en').style.display=$('lb').style.display='none';$('lobbyHome').style.display='flex';$('ov').style.display='flex';ui();loadWallet()}
 const nm=()=>($('nm').value.trim()||'Jogador').slice(0,12);
 $('b1').onclick=()=>{myName=nm();newGame([{id:myId,name:myName,S:{},B:{}}],'solo')};
 $('botMode').onclick=()=>{myName=nm();newGame([{id:myId,name:myName,S:{},B:{}},{id:'bozo-cpu',name:'Máquina',cpu:true,S:{},B:{}}],'bot')};
-function buildNames(){const n=+$('np').value;$('nms').innerHTML='';for(let i=0;i<n;i++){const x=document.createElement('input');x.className='pn';x.maxLength=12;x.placeholder='Nome do jogador '+(i+1);$('nms').appendChild(x)}}
+function buildNames(){const n=+$('np').value;$('nms').innerHTML='';for(let i=0;i<n;i++){const x=document.createElement('input');x.className='pn';if(!i)x.value=$('nm').value;x.maxLength=12;x.placeholder='Nome do jogador '+(i+1);$('nms').appendChild(x)}}
 $('np').onchange=buildNames;buildNames();
 $('b2').onclick=()=>{const a=[...document.querySelectorAll('.pn')].map((x,i)=>({id:'p'+i,name:x.value.trim()||'Jogador '+(i+1),S:{},B:{}}));newGame(a,'local')};
 $('bk').onclick=menu;
@@ -1679,7 +1679,7 @@ let sb=null,code='',isHost=false,roomRev=-1,gameVersion=-1,appliedVersion=-1,
     deferred=null,channel=null,pollTimer=null,pollBusy=false,pending=false,epoch=0,chatLast=null;
 try {
   if(window.supabase) sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-    auth:{storage:window.localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
+    auth:{storage:window.localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:'pkce',storageKey:'bozo-account-v1'}
   });
 } catch(e){console.warn(e)}
 if(!sb){$('b3').disabled=$('b4').disabled=true;$('er').textContent='Online indisponível. Verifique a internet e recarregue.'}
@@ -1746,6 +1746,124 @@ const bozoMonitor=(()=>{
  };
 })();
 
+// Keep anonymous players separate from verified accounts, including on shared devices.
+let memberId='',accessBusy=false,registering=false,accessReady=false;
+const accounts=sb;
+let guestClient=null;
+const home=$('lobbyHome');
+const member=u=>!!u?.id&&u.is_anonymous===false&&!!u.email_confirmed_at;
+const authNotice=text=>{$('authMsg').textContent=text};
+function setTheme(ruby){
+ home.dataset.palette=ruby?'ruby':'jade';
+ $('themeBtn').querySelector('span').textContent=ruby?'Rubi':'Esmeralda';
+ $('themeBtn').setAttribute('aria-pressed',String(ruby));
+}
+try{setTheme(localStorage.getItem('bozo-color')==='ruby')}catch{}
+$('themeBtn').onclick=()=>{setTheme(home.dataset.palette!=='ruby');try{localStorage.setItem('bozo-color',home.dataset.palette)}catch{}};
+function lockAccess(b){
+ accessBusy=b;
+ for(const id of ['authSubmit','swapAuth','googleAuth','appleAuth','guest','leaveAccount'])$(id).disabled=b;
+}
+function changeForm(signup){
+ registering=signup;authNotice('');
+ $('authHeading').textContent=signup?'Crie sua conta':'Entre na sua conta';
+ $('authInfo').textContent=signup?'Use uma senha de 10 ou mais caracteres. Confirme o e-mail para jogar com histórico.':'Salve seu histórico online e acompanhe suas vitórias.';
+ $('authSubmit').textContent=signup?'Criar conta':'Entrar';
+ $('swapAuth').textContent=signup?'Já tenho uma conta':'Criar uma conta';
+ const field=$('loginPassword');field.value='';field.type='password';field.minLength=signup?10:1;
+ field.autocomplete=signup?'new-password':'current-password';$('reveal').textContent='Mostrar';
+}
+$('swapAuth').onclick=()=>changeForm(!registering);
+$('reveal').onclick=()=>{const f=$('loginPassword');f.type=f.type==='password'?'text':'password';$('reveal').textContent=f.type==='password'?'Mostrar':'Ocultar'};
+function showHall(user){
+ memberId=member(user)?user.id:'';
+ sb=memberId?accounts:guestClient;
+ profile=null;clubData=null;clubTab='profile';walletState=null;walletError='';walletRequest++;paintWallet();
+ $('clubContent').replaceChildren();
+ $('leaveAccount').disabled=false;
+ if(user)myId=user.id;
+ home.dataset.page='play';$('ov').scrollTop=0;
+ $('accountKind').textContent=memberId?'CONTA VERIFICADA':'CONVIDADO';
+ $('identityInfo').textContent=memberId?'Histórico online salvo no Clube.':'Partidas sem histórico ou ranking.';
+ $('leaveAccount').textContent=memberId?'Sair da conta':'Entrar';
+ $('accountForm').reset();changeForm(false);
+ $('nm').value='';$('nm').oninput();look='1311011';best=0;
+ try{const saved=localStorage.getItem('bozo-look:'+(memberId||'guest'));if(validLook(saved))look=saved;if(memberId)best=Number(localStorage.getItem('bozo3d-best:'+memberId))||0}catch{}
+ try{salon.preview?.()}catch{}
+ loadWallet();loadProfile();
+}
+$('guest').onclick=async()=>{
+ if(accessBusy)return;lockAccess(true);
+ try{const session=accounts?(await accounts.auth.getSession()).data.session:null;
+ if(session&&!session.user.is_anonymous){authNotice('Há uma conta conectada. Recarregue e saia da conta antes de jogar como convidado.');return}
+ if(!guestClient&&accounts)guestClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ showHall(null);
+ }catch{authNotice('Não foi possível verificar sua sessão. Recarregue para tentar novamente.')}finally{lockAccess(false)}
+};
+$('leaveAccount').onclick=async()=>{
+ if(accessBusy||pending)return;
+ if(!memberId){sb=accounts;home.dataset.page='access';$('ov').scrollTop=0;changeForm(false);return}
+ lockAccess(true);
+ try{const {error}=await sb.auth.signOut({scope:'local'});if(error)throw error;location.replace(location.pathname)}
+ catch{$('er').textContent='Não foi possível sair da conta. Tente novamente.';lockAccess(false)}
+};
+const returnURL='https://sistema-boz.vercel.app/';
+$('accountForm').onsubmit=async ev=>{
+ ev.preventDefault();if(accessBusy)return;
+ if(!accounts){authNotice('Acesso online indisponível. Tente jogar como convidado.');return}
+ lockAccess(true);authNotice('Aguarde…');
+ const email=$('loginEmail').value.trim(),password=$('loginPassword').value;
+ try{
+  const {data,error}=registering?await accounts.auth.signUp({email,password,options:{emailRedirectTo:returnURL}}):await accounts.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  if(data.session&&member(data.user)){showHall(data.user);return}
+  changeForm(false);authNotice('Verifique seu e-mail para confirmar o cadastro. Depois, entre aqui com a senha.');
+ }catch(e){
+  authNotice(e.status===429?'Muitas tentativas. Aguarde antes de tentar de novo.':e.code==='email_not_confirmed'?'Confirme seu e-mail antes de entrar.':registering?'Cadastro não concluído. Confira os dados e tente novamente.':'Não foi possível entrar. Confira e-mail, senha e conexão.');
+ }finally{lockAccess(false)}
+};
+async function providers(){
+ if(!sb)return;
+ try{
+ const res=await fetch(SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:SUPABASE_KEY},credentials:'omit'});
+ if(!res.ok)return;
+ const {external}=await res.json();
+ for(const provider of ['google','apple'])if(external?.[provider]===true){
+  const btn=$(provider+'Auth');btn.hidden=false;$('social').hidden=false;
+  btn.onclick=async()=>{if(accessBusy)return;lockAccess(true);
+   try{const {error}=await sb.auth.signInWithOAuth({provider,options:{redirectTo:returnURL}});if(error)throw error}
+   catch{lockAccess(false);authNotice('Acesso indisponível. Tente entrar com e-mail.')}
+  }
+ }
+ }catch{}
+}
+async function startAccess(){
+ lockAccess(true);providers();
+ try{
+  if(!sb)return;
+  const params=new URLSearchParams(location.search);
+  const ticket=params.get('code');
+  if(ticket||params.has('error')||location.hash.includes('access_token=')){
+   history.replaceState(null,'',location.pathname);
+   if(ticket){const {error}=await sb.auth.exchangeCodeForSession(ticket);if(error)authNotice('Entre com seu e-mail e senha para continuar.')}
+   else authNotice('Entre com seu e-mail e senha para continuar.');
+  }
+  const {data:{session}}=await sb.auth.getSession();
+  if(session&&!session.user.is_anonymous){
+   const {data:{user},error}=await sb.auth.getUser();
+   if(!error&&member(user))showHall(user);
+   else authNotice('Confirme seu acesso entrando novamente.');
+  }
+  sb.auth.onAuthStateChange((event,session)=>{
+   if(!accessReady||accessBusy)return;
+   if(home.dataset.page!=='play'){if(event==='SIGNED_IN'&&member(session?.user))location.reload();return}
+   if((memberId&&session?.user.id!==memberId)||(!memberId&&member(session?.user)))location.reload();
+  });
+ }catch{authNotice('Acesso online indisponível. Tente novamente.')}
+ finally{accessReady=true;lockAccess(false)}
+}
+$('nm').oninput=()=>{const first=$('nms').firstElementChild;if(first)first.value=$('nm').value};
+
 let authPromise=null;
 async function authOnline(){
  if(authPromise)return authPromise;
@@ -1756,7 +1874,10 @@ async function identifyOnline(){
   if(!sb)throw Error('Supabase indisponível');
   const {data,error}=await sb.auth.getSession();if(error)throw error;
   let session=data.session;
-  if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+  if(home.dataset.page!=='play')throw Error('Escolha uma forma de acesso.');
+  if(memberId&&(!session||session.user.id!==memberId||!member(session.user)))throw Error('Sessão expirada. Entre novamente.');
+  if(!memberId&&session&&!session.user.is_anonymous)throw Error('A conta mudou. Recarregue o jogo.');
+  if(!session){if(sb===accounts)throw Error('Escolha o modo convidado.');const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
   if(!session?.user?.id)throw Error('Não foi possível identificar o jogador.');
   myId=session.user.id;
 }
@@ -1885,7 +2006,7 @@ function showOnlineError(message){
   $('er').textContent=message;
 }
 function controls(){
-  $('b1').disabled=$('b2').disabled=$('botMode').disabled=pending;
+  $('leaveAccount').disabled=$('b1').disabled=$('b2').disabled=$('botMode').disabled=pending;
   $('b3').disabled=$('b4').disabled=pending||!sb;
   $('ms').disabled=pending;
   if(code)renderLobby();
@@ -1901,7 +2022,7 @@ function detachOnline(){closeVoice();
 function goLobby(row){
   code=row.code;roomRev=-1;gameVersion=-1;appliedVersion=-1;deferred=null;
   isHost=row.host_id===myId;lobby=[];chatMsgs=[];seen=0;chatLast=null;$('msgs').innerHTML='';$('mi').value='';
-  $('mn').style.display='none';$('lb').style.display='flex';$('en').style.display='none';$('ov').style.display='flex';
+  $('lobbyHome').style.display='none';$('lb').style.display='flex';$('en').style.display='none';$('ov').style.display='flex';
   openChat();$('er').textContent='';$('neterr').textContent='';
   unsub.push(detachOnline);
   styles={};acceptRoom(row);signalSeat();
@@ -2095,19 +2216,20 @@ function clubMsg(msg){$('clubStatus').textContent=msg||''}
 async function clubRPC(name,args){await authOnline();return rpc(name,args)}
 async function refreshClub(){
  if(clubBusy)return;clubBusy=true;clubMsg('Carregando…');
- try{profile=await clubRPC('bozo_profile',{});applyCosmetics(profile);clubData=await clubRPC('bozo_club',{p_period:clubPeriod});if(clubTab==='profile')clubData.history=await clubRPC('bozo_recent_matches',{});renderClub();clubMsg('')}
+ try{profile=await clubRPC('bozo_profile',{});applyCosmetics(profile);clubData=await clubRPC('bozo_club',{p_period:clubPeriod});if(memberId&&clubTab==='profile')clubData.history=await clubRPC('bozo_recent_matches',{});renderClub();clubMsg('')}
  catch(e){clubMsg(onlineError(e))}
  finally{clubBusy=false}
 }
 async function clubAct(name,args){if(clubBusy)return;clubBusy=true;clubMsg('Aguarde…');try{
   const r=await clubRPC(name,args);if(name==='bozo_profile'||name==='bozo_cosmetic'){profile=r;applyCosmetics(profile);if(name==='bozo_cosmetic')loadWallet()}
-  clubData=await clubRPC('bozo_club',{p_period:clubPeriod});if(clubTab==='profile')clubData.history=await clubRPC('bozo_recent_matches',{});renderClub();clubMsg('');
+  clubData=await clubRPC('bozo_club',{p_period:clubPeriod});if(memberId&&clubTab==='profile')clubData.history=await clubRPC('bozo_recent_matches',{});renderClub();clubMsg('');
  }catch(e){clubMsg(onlineError(e))}finally{clubBusy=false}}
 function renderClub(){
  const body=$('clubContent');body.replaceChildren();document.querySelectorAll('[data-club]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.club===clubTab)));
  if(!profile||!clubData){body.append(elNode('p','Conecte-se para acessar o clube.'));return}
  if(clubTab==='cup'){showCup(body);return}
  if(clubTab==='profile'){
+  if(!memberId){body.append(elNode('h2','Convidado'),elNode('p','Entre em uma conta para salvar partidas online, acompanhar estatísticas e participar do ranking.'));return}
   const p=profile;body.append(elNode('h2',p.avatar+' '+p.name),elNode('p',tiers(p.xp)+' · Nível '+(1+Math.floor(p.xp/100))+' · '+p.xp+' XP'));
   const stats=elNode('div',undefined,'clubStats');
   for(const [n,l] of [[p.matches,'Partidas'],[p.wins,'Vitórias'],[p.matches?Math.round(100*p.wins/p.matches)+'%':'—','Aproveitamento'],[p.best,'Recorde'],[p.general,'Generais de boca'],[p.streak,'Vitórias seguidas']]){
@@ -2117,7 +2239,7 @@ function renderClub(){
   const avatar=elNode('select');for(const a of ['♟','🎲','🦊','🦁','🐺','🏆','⚡','🎯']){const o=elNode('option',a);o.value=a;avatar.append(o)}avatar.value=p.avatar;
   const label=elNode('label',undefined,'clubCheck'),check=elNode('input');check.type='checkbox';check.checked=p.visible;label.append(check,document.createTextNode('Aparecer no ranking e na lista online'));
   body.append(name,avatar,label,clubButton('Salvar perfil',async()=>{await clubAct('bozo_profile',{p_name:name.value,p_avatar:avatar.value,p_visible:check.checked});if(profile)$('nm').value=profile.name}));
-  body.append(elNode('small','Estatísticas de partidas online concluídas a partir desta atualização. Perfil vinculado à sessão deste navegador.'));
+  body.append(elNode('small','Histórico de partidas online concluídas com esta conta.'));
   const achievements=[p.wins>=1?'🏅 Primeira vitória':null,p.wins>=10?'🏆 Dez vitórias':null,p.general>=1?'🎲 General de boca':null,p.streak>=3?'🔥 Três vitórias seguidas':null,p.best>=200?'⭐ 200 pontos':null].filter(Boolean);
   body.append(elNode('h3','Conquistas'),elNode('p',achievements.join(' · ')||'Conclua suas primeiras partidas para desbloquear conquistas.'));
   body.append(elNode('h3','Últimas partidas'));
@@ -2146,7 +2268,7 @@ function openClub(){$('clubOverlay').style.display='flex';refreshClub()}
 function closeClub(){$('clubOverlay').style.display='none'}
 $('clubOpen').onclick=openClub;$('clubClose').onclick=closeClub;$('clubRefresh').onclick=refreshClub;
 document.querySelectorAll('[data-club]').forEach(b=>b.onclick=()=>{clubTab=b.dataset.club;renderClub();refreshClub()});
-async function loadProfile(){try{profile=await clubRPC('bozo_profile',{});applyCosmetics(profile);if(!$('nm').value&&profile.name!=='Jogador')$('nm').value=profile.name}catch(e){}}
+async function loadProfile(){try{profile=await clubRPC('bozo_profile',{});applyCosmetics(profile);if(memberId&&!$('nm').value&&profile.name!=='Jogador'){$('nm').value=profile.name;$('nm').oninput()}}catch(e){}}
 function stopWatch(){watchToken++;clearInterval(watchTimer);watchTimer=null;watchCode='';watchVersion=-1;$('watchHud').style.display='none'}
 async function watchRoom(c){if(G||pending)return;closeClub();watchCode=c;watchVersion=-1;const t=++watchToken;unsub.push(stopWatch);
  const poll=async()=>{if(busy||writing)return;try{const r=await clubRPC('bozo_watch',{p_code:c});if(t!==watchToken||Number(r.version)<=watchVersion)return;watchVersion=Number(r.version);
@@ -2160,12 +2282,12 @@ function celebrateMark(k,pts){const label={fu:'Full',seg:'Seguida',qd:'Quadrada'
 document.querySelectorAll('#reactBar button').forEach(b=>b.onclick=()=>{if(code&&!pending)onlineAction('chat',b.textContent)});
 $('inviteLink').onclick=async()=>{const url=location.origin+'/?sala='+encodeURIComponent(code);try{if(navigator.share)await navigator.share({title:'Bozó 3D',url});else await navigator.clipboard.writeText(url);$('inviteLink').textContent='Convite compartilhado!'}catch(e){$('inviteLink').textContent='Código: '+code}};
 try{const invite=new URLSearchParams(location.search).get('sala');if(invite&&/^(?:[A-Z0-9]{4}|[A-Z0-9]{8})$/.test(invite))$('cd').value=invite}catch(e){}
-for(let i=0;i<5;i++)place(i);drawNB();ui();loadWallet();loadProfile();setInterval(paintWallet,1000);
-setInterval(()=>{if(document.visibilityState==='visible'&&profile)clubRPC('bozo_profile',{}).then(p=>{profile=p}).catch(()=>{})},90000);
+for(let i=0;i<5;i++)place(i);drawNB();ui();startAccess();setInterval(paintWallet,1000);
+setInterval(()=>{if(home.dataset.page==='play'&&document.visibilityState==='visible'&&profile)clubRPC('bozo_profile',{}).then(p=>{profile=p}).catch(()=>{})},90000);
 let lastShadowFrame=-100,lastFrame=performance.now(),lastRender=0,lastAdjust=0,slowFrames=0,fastFrames=0;
 (function loop(){requestAnimationFrame(loop);
  const now=performance.now();
- if(document.hidden){lastFrame=now;return}
+ if(document.hidden||(!G&&$('lobbyHome').style.display!=='none'&&$('ov').style.display!=='none')){lastFrame=now;return}
  if(graphicsUnavailable)return;
  if(compatibleMode){if(R_&&(now-start)/1000>=TT)done();if(writing)writeFrame((now-writing.started)/1000);return}
  const framePeriod=smallDevice?1000/30:1000/60;
@@ -2212,12 +2334,13 @@ if($('avatarOpen')?.addEventListener&&document.querySelector){
    stage=new T.Scene();lens=new T.PerspectiveCamera(30,460/406,.1,50);lens.position.set(1,4.38,9);lens.lookAt(0,4.13,0);
    const light=new T.DirectionalLight(0xfff3dc,1.48);light.position.set(-3,6,5);stage.add(light,new T.HemisphereLight(0xfff9ee,0xb2bacc,.86));
   }
-  discardActor(previewActor);previewActor=person(look);stage.add(previewActor.root);preview.render(stage,lens)
+  discardActor(previewActor);previewActor=person(look);stage.add(previewActor.root);preview.render(stage,lens);
+  const tile=$('faceTile');tile.getContext('2d').drawImage($('portrait'),27,0,406,406,0,0,240,240);$('faceFallback').hidden=true
  }
  salon.preview=refreshPreview;
  styleFields.forEach(([title,...choices],i)=>{
  const label=document.createElement('label'),input=document.createElement('select');label.textContent=title;
- choices.forEach((v,j)=>input.add(new Option(v,j)));input.value=look[i];input.onchange=()=>{look=look.slice(0,i)+input.value+look.slice(i+1);try{localStorage.setItem('bozo-look',look)}catch{}refreshPreview()};
+ choices.forEach((v,j)=>input.add(new Option(v,j)));input.value=look[i];input.onchange=()=>{look=look.slice(0,i)+input.value+look.slice(i+1);try{localStorage.setItem('bozo-look:'+(memberId||'guest'),look)}catch{}refreshPreview()};
  label.appendChild(input);panel.appendChild(label)
  });
  $('avatarOpen').onclick=()=>{modal.showModal();refreshPreview()};
