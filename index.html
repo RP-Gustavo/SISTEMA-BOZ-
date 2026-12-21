@@ -374,6 +374,166 @@ body.mobile-ui #cb{left:auto;right:8px;bottom:auto;top:calc(75px + env(safe-area
 #chips button.a{box-shadow:0 0 0 2px #ffe5a8,0 3px 14px #0005}
 #clubTabs{flex-wrap:wrap}
 #roomScene,#localScene{max-width:100%;color:#ffe5ac;background:#112d26;border:1px solid #e0be7566;padding:8px;border-radius:10px}
+</style><style>
+body #ov:has(#lobbyHome:not([style*="display: none"])){padding:0;align-items:flex-start;overflow:auto;background:#041713;overscroll-behavior:contain}
+#lobbyHome{--bg:#061c19;--felt:#12564a;--light:#1e8066;--panel:#0a2926;--edge:#bddfcd38;--soft:#b6cec7;--gold:#f0c477;--ink:#152321;--tile:#0a211fa8;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;position:relative;isolation:isolate;min-height:100dvh;width:100%;padding:max(22px,env(safe-area-inset-top)) max(5vw,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 24% 38%,var(--felt),transparent 56%),linear-gradient(115deg,var(--bg),#061011);color:#fff7e7;font:15px/1.45 system-ui,sans-serif;text-align:left;gap:24px}
+#lobbyHome[data-palette=ruby]{--bg:#280e21;--felt:#751f3b;--light:#ad3c57;--panel:#351728;--tile:#200d19aa;--soft:#e1c2ca;--edge:#ffd5cc38;--gold:#ffcc94;--ink:#38122a}
+#lobbyHome::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(115deg,transparent 0 3px,#ffffff03 3px 4px);pointer-events:none}
+#lobbyHome *{box-sizing:border-box;min-width:0}
+#lobbyHome [hidden],#lobbyHome[data-page=access] :is(#hall,#clubOpen),#lobbyHome[data-page=play] #entry,#lobbyHome:not([data-mode=online]) #menuOnline,#lobbyHome:not([data-mode=solo]) #menuPlayer,#lobbyHome:not([data-mode=local]) #menuLocal,#lobbyHome[data-mode=online] .playcard>.graphicsChoice,#lobbyHome :is(#er,#authMsg):empty{display:none!important}
+#lobbyHome :is(button,select,summary){cursor:pointer}
+#lobbyHome button{border-radius:12px;min-height:46px;border:1px solid var(--edge);padding:10px 16px;color:inherit;background:#ffffff09;font:650 14px system-ui;box-shadow:none;transition:background-color .15s}
+#lobbyHome button:hover{background-color:#ffffff18}
+#lobbyHome button:disabled{opacity:.57;cursor:wait}
+#lobbyHome :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#lobbyHome :is(input:not([type=checkbox]),select){display:block;background:var(--tile);border:1px solid var(--edge);border-radius:11px;padding:11px 13px;color:#fff8e8;width:100%;text-align:left;min-height:46px;font:16px system-ui;color-scheme:dark}
+#lobbyHome input::placeholder{color:var(--soft);opacity:.72}
+#lobbyHome select option{background:var(--panel)}
+#lobbyHome :is(.mast,footer,.rowTitle,.brand,nav,.join){display:flex;align-items:center;justify-content:space-between;gap:10px}
+#lobbyHome :is(.mast,footer){width:min(100%,1180px);margin-inline:auto}
+#lobbyHome .mast{border-bottom:1px solid var(--edge);padding-bottom:16px}
+#lobbyHome .brand{gap:8px;font:700 28px Georgia;letter-spacing:-1px}
+#lobbyHome .brand b{font:700 14px system-ui;color:var(--gold);letter-spacing:.5px;align-self:start;margin-top:6px}
+#lobbyHome .brand span{font:39px/1 Georgia;color:var(--gold);transform:rotate(-12deg)}
+#lobbyHome nav button,#lobbyHome #leaveAccount{min-height:40px;padding:8px 14px;font-size:13px;border-radius:24px}
+#lobbyHome #themeBtn{background:none;color:var(--soft);border-color:transparent}
+#lobbyHome footer{font-size:12px;color:var(--soft);border-top:1px solid var(--edge);padding-top:13px;align-items:flex-start}
+#signature{font-size:10px;letter-spacing:1.8px;padding:4px 0}
+#lobbyHome .settings{width:auto;max-width:50%;margin:0;color:var(--soft);font-size:13px}
+#lobbyHome .settings summary{text-align:right;color:inherit}
+#lobbyHome .settings select{width:auto}
+#entry,#hall{width:min(100%,1030px);margin:auto;display:grid;grid-template-columns:1.16fr 1fr;align-items:center;gap:clamp(28px,6vw,95px)}
+#lobbyHome .art{text-align:center;position:relative}
+#lobbyHome .kicker{color:var(--gold);font:700 11px/1.5 system-ui;letter-spacing:2.5px}
+#lobbyHome h1{margin:0;font:italic 700 clamp(75px,8vw,120px)/1.06 Georgia,serif;letter-spacing:-.065em;text-shadow:0 7px 20px #0003}
+#lobbyHome h1 em{color:var(--gold);font-size:.6em;vertical-align:top;line-height:1.45}
+#lobbyHome p{margin:0}
+#lobbyHome .headline p{margin-top:12px;font:italic 20px Georgia;color:#ffefd5}
+#lobbyHome .seal{width:350px;height:272px;max-width:100%;position:relative;margin:0 auto 24px;filter:drop-shadow(0 24px 20px #0003)}
+.seal i,.seal i:before,.seal i:after{position:absolute;content:"";inset:3% 8%;border-radius:50%;border:1px solid #e5bf765e;transform:rotate(-26deg) scaleY(.76)}
+.seal i:before{inset:-14%;border-style:dashed;transform:none;opacity:.5}
+.seal i:after{inset:6%;transform:none}
+.seal span{position:absolute;left:16%;top:16%;font-size:28px;color:var(--gold)}
+.seal span:last-child{left:87%;top:55%;font-size:15px}
+.die{--d:109px;--pip:#193530;--spot:radial-gradient(circle at 50% 50%,var(--pip) 0 11%,transparent 12%);--pair:radial-gradient(circle at 25% 25%,var(--pip) 0 9%,transparent 10%),radial-gradient(circle at 75% 75%,var(--pip) 0 9%,transparent 10%);--four:var(--pair),radial-gradient(circle at 25% 75%,var(--pip) 0 9%,transparent 10%),radial-gradient(circle at 75% 25%,var(--pip) 0 9%,transparent 10%);position:absolute;left:25%;top:41%;width:var(--d);height:var(--d);transform-style:preserve-3d;transform:rotateZ(-17deg) rotateX(-26deg) rotateY(-35deg)}
+.die b{position:absolute;inset:-1px;border-radius:14%;background:var(--four),var(--spot),linear-gradient(145deg,#fffef5,#edd6aa);box-shadow:inset 0 0 0 2px #fff6,inset 0 0 12px #75411140;transform:translateZ(calc(var(--d)/2))}
+.die b:nth-child(2){transform:rotateY(90deg) translateZ(calc(var(--d)/2));background:var(--pair),var(--spot),linear-gradient(130deg,#eacb93,#b98e5e)}
+.die b:nth-child(3){transform:rotateX(90deg) translateZ(calc(var(--d)/2));background:radial-gradient(circle,#b03d2c 0 16%,transparent 17%),#fff5dc}
+.die.second{--d:82px;--pip:#ffe3a7;left:58%;top:19%;transform:rotateZ(23deg) rotateX(-28deg) rotateY(-34deg)}
+.die.second b:first-child{background:var(--four),linear-gradient(150deg,var(--light),var(--panel))}
+.die.second b:nth-child(2){background:var(--spot),var(--bg)}
+.die.second b:nth-child(3){background:var(--pair),var(--light)}
+.die.third{--d:52px;left:66%;top:69%;transform:rotateZ(16deg) rotateX(-20deg) rotateY(-33deg)}
+.die.third b:first-child{background:var(--pair),#ffda91}
+.die.third b:nth-child(3){background:var(--four),#ffedb5}
+#lobbyHome :is(.accessCard,.playcard,.identity){padding:clamp(24px,2.5vw,36px);border-radius:26px;background:linear-gradient(145deg,#ffffff08,transparent),var(--panel);border:1px solid var(--edge);box-shadow:0 15px 60px #0003}
+#lobbyHome h2{font:600 clamp(26px,2.45vw,34px)/1.15 Georgia;letter-spacing:-.7px;margin:6px 0 8px}
+#lobbyHome .muted{font-size:14px;color:var(--soft)}
+#lobbyHome :is(form,.playcard,#menuOnline,#menuLocal,#menuPlayer,.identity){display:flex;flex-direction:column;gap:14px}
+#lobbyHome form{margin:21px 0 0}
+#lobbyHome label{display:block;font:600 14px/1.4 system-ui;color:#fff4dd}
+#accountForm input,#lobbyHome #nm{margin-top:6px}
+#lobbyHome .pass{display:block;position:relative}
+#lobbyHome #loginPassword{padding-right:85px}
+#lobbyHome #reveal{position:absolute;right:2px;top:0;font-size:12px;color:var(--soft);border:none;background:none}
+#lobbyHome .cta{background:linear-gradient(108deg,#ffe2a5,var(--gold));border:none;color:var(--ink);font-size:16px;box-shadow:0 4px 14px #0002}
+#lobbyHome .cta:hover{filter:brightness(1.07)}
+#lobbyHome #swapAuth,#lobbyHome #avatarOpen{display:block;border:none;background:none;color:var(--gold);padding:0;min-height:40px;margin:auto}
+#lobbyHome .or{display:flex;gap:12px;align-items:center;color:var(--soft);font-size:12px}
+#lobbyHome .or:after,#lobbyHome .or:before{content:"";height:1px;flex:1;background:var(--edge)}
+#lobbyHome #guest,#lobbyHome #social button{width:100%;margin-top:12px}
+#guest span{float:right;color:var(--gold)}
+#lobbyHome .note{text-align:center;font-size:12px;margin-top:7px}
+#lobbyHome :is(#authMsg,#er){color:#ffdc9e;font-size:14px;margin-top:8px}
+#lobbyHome #hall{grid-template-columns:1fr 1.12fr;gap:24px;width:min(100%,945px);align-items:start}
+#lobbyHome .persona{display:grid;grid-template-columns:33% 1fr;align-items:center;gap:18px}
+#lobbyHome #avatarOpen{margin:0;text-align:left}
+#portraitFrame{border-radius:50%;aspect-ratio:1;background:radial-gradient(var(--light),var(--bg));border:2px solid var(--gold);display:grid;overflow:hidden;place-items:center}
+#faceTile,#faceFallback{grid-area:1/1;width:100%;text-align:center;font-size:42px;color:var(--gold)}
+#faceTile{position:static;height:auto;display:block}
+#lobbyHome #wallet{grid-template-columns:1fr!important;gap:8px!important;background:var(--tile);padding:16px!important;margin:0;order:0}
+#lobbyHome #wallet>*{grid-column:1;grid-row:auto;max-width:none;width:100%}
+#lobbyHome #walletHead{display:flex;justify-content:space-between;align-items:center}
+#lobbyHome #balance{color:var(--gold);font-size:21px}
+#lobbyHome #wallet small{display:block}
+#lobbyHome .tabs{display:flex;gap:4px;background:var(--tile);padding:4px;border-radius:14px}
+#lobbyHome .tabs button{flex:1;border:0;padding:6px 2px;background:transparent;min-height:40px;color:var(--soft)}
+#lobbyHome .tabs button[aria-pressed=true]{background:var(--light);color:white}
+#lobbyHome #menuOnline,#lobbyHome #menuLocal,#lobbyHome #menuPlayer{order:0}
+#lobbyHome #stakeRow,#lobbyHome .roomPrivacy,#lobbyHome .graphicsChoice{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#lobbyHome #stake{max-width:110px;text-align:right}
+#lobbyHome #stakeRow small{display:block;margin-top:3px}
+#lobbyHome .roomPrivacy{justify-content:start;font-size:13px;color:var(--soft)}
+#lobbyHome #publicRoom{width:18px;height:18px;margin:0;accent-color:var(--gold)}
+#lobbyHome .join{margin-top:-6px}
+#lobbyHome #b4{min-width:86px}
+#lobbyHome .playcard>.graphicsChoice{display:flex!important;font-size:13px}
+#lobbyHome[data-mode=online] .playcard>.graphicsChoice{display:none!important}
+#lobbyHome #localScene{max-width:54%}
+@media(max-width:800px){
+#lobbyHome{padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom));gap:16px}
+#lobbyHome .mast{padding-bottom:10px}
+#lobbyHome .brand{font-size:22px;gap:4px}
+#lobbyHome .brand span{font-size:30px}
+#lobbyHome nav{gap:5px}
+#lobbyHome nav button{padding:7px 11px}
+#lobbyHome #themeBtn{font-size:22px;padding:4px}
+#themeBtn span,#signature{display:none}
+#entry,#lobbyHome #hall{width:min(100%,465px);grid-template-columns:minmax(0,1fr);gap:16px}
+#lobbyHome .art{display:flex;align-items:center;justify-content:center;text-align:left;min-height:100px}
+#lobbyHome .seal{position:absolute;left:0;top:50%;margin:0;transform-origin:0 50%;transform:translateY(-50%) scale(.39);max-width:none}
+#lobbyHome .headline{padding-left:134px}
+#lobbyHome h1{font-size:52px}
+#lobbyHome .headline p{font-size:14px;margin-top:4px}
+#lobbyHome .kicker{font-size:10px;letter-spacing:2px}
+#lobbyHome :is(.accessCard,.identity,.playcard){padding:20px;border-radius:20px}
+#lobbyHome .accessCard>.kicker{display:none}
+#lobbyHome h2{margin-top:0}
+#lobbyHome .muted{font-size:13px}
+#lobbyHome form{gap:12px;margin-top:14px}
+#lobbyHome .settings{max-width:100%;width:100%}
+#lobbyHome .settings summary{text-align:center}
+#lobbyHome .identity,#lobbyHome .playcard{gap:9px}
+#lobbyHome #wallet{padding:9px!important;grid-template-columns:1fr auto!important;gap:4px!important}
+#lobbyHome #walletHead{align-items:flex-start;flex-direction:column;font-size:12px}
+#lobbyHome #claim{grid-area:1/2;min-height:40px;font-size:12px;padding:6px}
+#lobbyHome #wallet :is(#claimStatus,small){grid-column:1/-1;font-size:11px}
+#lobbyHome #avatarOpen{font-size:13px}
+#lobbyHome .playcard h2{font-size:23px}
+}
+@media(max-width:365px){#lobbyHome .seal{transform:translateY(-50%) scale(.30)}#lobbyHome .headline{padding-left:105px}#lobbyHome h1{font-size:43px}#lobbyHome .persona{gap:10px;grid-template-columns:28% 1fr}#lobbyHome :is(.accessCard,.identity,.playcard){padding:14px}}
+#lobbyHome h1{letter-spacing:-.045em}
+#lobbyHome #themeBtn{display:flex;gap:7px;align-items:center}
+#lobbyHome #themeBtn:before{content:"";display:block;width:17px;height:17px;border:2px solid var(--gold);background:linear-gradient(120deg,#1a936e 48%,#edaf74 49% 54%,#ae3557 55%);border-radius:50%}
+#lobbyHome #avatarOpen span{font-family:Arial,sans-serif}
+#lobbyHome .die:after{content:"";inset:3%;position:absolute;background:#e5cc9d;transform:translateZ(calc(var(--d)*.43));border-radius:8%}
+#lobbyHome .die.second:after{background:var(--light)}
+#lobbyHome[data-palette=ruby] .seal i{transform:rotate(20deg) scaleY(.86)}
+#lobbyHome[data-palette=ruby] .first{transform:rotateZ(12deg) rotateX(-23deg) rotateY(-32deg);top:24%;left:30%}
+#lobbyHome[data-palette=ruby] .second{top:49%;left:62%;transform:rotateZ(-20deg) rotateX(-28deg) rotateY(-34deg)}
+#lobbyHome[data-palette=ruby] .third{left:26%;top:68%;transform:rotateZ(-12deg) rotateX(-26deg) rotateY(-33deg)}
+@media(min-width:801px){
+#lobbyHome[data-palette=ruby] #entry{grid-template-columns:1fr 1.16fr}
+#lobbyHome[data-palette=ruby] .accessCard{order:-1}
+#lobbyHome[data-palette=ruby] .art{display:flex;flex-direction:column-reverse;gap:24px}
+}
+@media(max-width:800px){
+#lobbyHome[data-palette=ruby] .seal{left:auto;right:0;transform-origin:100% 50%}
+#lobbyHome[data-palette=ruby] .headline{padding:0 126px 0 0}
+#lobbyHome #menuOnline{gap:9px}
+#lobbyHome #hall{gap:12px}
+#lobbyHome .playcard,#lobbyHome .identity{padding:16px}
+#lobbyHome .playcard h2{margin-bottom:3px}
+#lobbyHome #wallet{margin-top:-3px}
+#lobbyHome .persona{grid-template-columns:28% 1fr}
+#lobbyHome #avatarOpen{min-height:35px}
+#lobbyHome .identity{gap:5px}
+#lobbyHome #themeBtn{padding-inline:10px}
+#lobbyHome .playcard>.graphicsChoice{display:flex!important}
+#lobbyHome[data-mode=online] .playcard>.graphicsChoice{display:none!important}
+}
+@media(max-width:365px){#lobbyHome[data-palette=ruby] .headline{padding-right:102px}}
+
 </style></head>
 <body>
 <div id="v"></div><div id="mobileGraphicsError" role="alert"><div class="card"><h2>O 3D não pôde iniciar</h2><div>Seu smartphone precisa de suporte a WebGL. Abra o jogo em um navegador atualizado, feche outras abas e tente novamente.</div><div id="mobileErrorRoom"></div><button class="big" id="retry3D">Tentar novamente</button></div></div>
@@ -390,19 +550,49 @@ body.mobile-ui #cb{left:auto;right:8px;bottom:auto;top:calc(75px + env(safe-area
 <div id="celebrate" role="status"></div><div id="watchHud">👁 Espectador <button id="watchExit" class="clubBtn">Sair</button></div>
 <div id="clubOverlay"><div class="card" id="clubCard" role="dialog" aria-label="Clube Bozó"><div class="clubHeader"><h2>Clube Bozó</h2><button class="clubBtn" id="clubRefresh">Atualizar</button><button class="clubBtn" id="clubClose">Fechar</button></div>
 <div id="clubTabs"><button data-club="profile">Perfil</button><button data-club="cup">Copa e missões</button><button data-club="ranking">Ranking</button><button data-club="rooms">Salas públicas</button><button data-club="friends">Amigos</button><button data-club="shop">Loja</button></div><div id="clubStatus" role="status"></div><div id="clubContent"></div></div></div>
-<dialog id="customize"><h2>Seu personagem</h2><div class="studio"><canvas id="portrait"></canvas><div id="features"></div></div><button class="big" id="avatarDone">Concluir</button></dialog><div id="ov"><div class="card" id="mn" data-mode="online">
-<div class="menuHead"><div class="menuBrand"><span class="menuDice" aria-hidden="true">⚄</span><div><h2>Bozó 3D</h2><p>Clube de dados</p></div></div><div class="menuTools"><button class="big sec" id="clubOpen">Clube</button><button class="big sec" id="rl2">Regras</button></div></div>
-<div class="mobileModes" role="group" aria-label="Modo de jogo"><button id="modeSolo" aria-pressed="false">Individual</button><button id="modeLocal" aria-pressed="false">Local</button><button id="modeOnline" aria-pressed="true">Online</button></div><div class="menuGrid"><div class="menuColumn">
-<div class="menuSection" id="menuPlayer"><h3>Jogador</h3><label for="nm">Seu nome na partida</label><input id="nm" placeholder="Seu nome" maxlength="12">
-<button class="big" id="b1">Jogar sozinho</button><label for="botLevel">Dificuldade da máquina</label><select id="botLevel"><option value="easy">Fácil</option><option value="medium">Médio</option><option selected value="hard">Difícil</option><option value="expert">Especialista</option></select><button class="big sec" id="botMode">Jogar contra a máquina</button></div>
-<div class="menuSection" id="menuLocal"><h3>Jogar no mesmo aparelho</h3><div class="rw"><select id="np" aria-label="Quantidade de jogadores"><option>2</option><option>3</option><option>4</option></select><button class="big sec" id="b2">Iniciar partida local</button></div><div id="nms"></div></div></div>
-<div class="menuColumn"><div id="wallet"><div id="walletHead"><span>Saldo de fichas</span><b id="balance">—</b></div><button class="big" id="claim" disabled>Resgatar 5.000 fichas</button><div id="claimStatus" role="status" aria-live="polite">Consultando saldo…</div><small>Fichas fictícias, sem valor em dinheiro.</small></div><div class="menuSection" id="menuOnline"><h3>Sala online</h3><label id="stakeRow" for="stake"><span>Fichas por jogador<br><small>0 = grátis · até 100.000</small></span><input id="stake" type="number" inputmode="numeric" min="0" max="100000" step="1" required value="100"></label><label class="roomPrivacy"><input id="publicRoom" type="checkbox"> Sala pública (entrada e espectadores)</label><button class="big" id="b3">Criar sala online</button>
-<label for="cd">Entrar com o código da sala</label><div class="rw"><input id="cd" aria-label="Código da sala" placeholder="Código da sala" maxlength="8" autocapitalize="characters"><button class="big sec" id="b4">Entrar</button></div></div></div></div>
-<label class="graphicsChoice">Ambiente individual e local <select id="localScene"><option value="club">Clube clássico</option><option value="bar">Boteco brasileiro</option><option value="gold">Cassino de luxo</option><option value="farm">Fazenda</option><option value="city">Cobertura moderna</option></select></label><button id="avatarOpen" class="big sec">Personalizar personagem</button><div id="compatNotice" role="status">Modo leve 2D ativado. Você pode jogar normalmente, inclusive nas mesmas salas online que jogadores em 3D.</div><details class="settings"><summary>Configurações gráficas</summary><label class="graphicsChoice" for="graphicsMode">Gráficos <select id="graphicsMode"><option value="auto">Automático (3D ou 2D)</option><option value="light">Modo leve 2D</option></select></label><label style="color:#edd5a6;font-size:.85rem">Qualidade 3D <select id="quality3" style="width:auto;padding:6px"><option>Automática</option><option>Econômica</option><option>Alta</option><option>Ultra</option></select></label><p style="font-size:.73rem;color:#dfccab;line-height:1.45">Créditos 3D · Rosto adaptado de <a style="color:inherit" href="https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/LeePerrySmith" target="_blank" rel="noopener">Infinite, 3D Head Scan de Lee Perry-Smith</a> (<a style="color:inherit" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>). Geometria, proporções, texturas e olhos modificados. Mãos adaptadas de MakeHuman. Materiais e ambiente de Poly Haven (CC0).</p></details><div id="er"  role="status"></div><small class="menuFoot">Dados sorteados aleatoriamente • Partidas online validadas pelo servidor</small></div>
+<dialog id="customize"><h2>Seu personagem</h2><div class="studio"><canvas id="portrait"></canvas><div id="features"></div></div><button class="big" id="avatarDone">Concluir</button></dialog><div id="ov"><main id="lobbyHome" class="home" data-mode="online" data-page="access" data-palette="jade">
+<header class="mast"><div class="brand"><span aria-hidden="true">⚄</span> Bozó <b>3D</b></div><nav><button id="themeBtn" title="Alternar entre Esmeralda e Rubi" aria-label="Alternar tema"> <span>Esmeralda</span></button><button id="rl2">Regras</button><button id="clubOpen">Clube</button></nav></header>
+<section id="entry">
+<div class="art"><div class="seal" aria-hidden="true"><i></i><div class="die first"><b></b><b></b><b></b></div><div class="die second"><b></b><b></b><b></b></div><div class="die third"><b></b><b></b><b></b></div><span>✦</span><span>✦</span></div>
+<div class="headline"><div class="kicker">CLUBE DE DADOS</div><h1>Bozó <em>3D</em></h1><p>Cinco dados. Três chances. Sua vez.</p></div></div>
+<div class="accessCard">
+<div class="kicker" id="authKicker">ACESSO AO CLUBE</div><h2 id="authHeading">Entre na sua conta</h2>
+<p class="muted" id="authInfo">Salve seu histórico online e acompanhe suas vitórias.</p>
+<div id="social" hidden><button id="googleAuth" hidden>Entrar com Google</button><button id="appleAuth" hidden>Entrar com Apple</button></div>
+<form id="accountForm" method="post">
+<label>E-mail<input type="email" id="loginEmail" autocomplete="email" maxlength="254" required placeholder="Gmail, iCloud ou outro e-mail"></label>
+<label>Senha<span class="pass"><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Sua senha" maxlength="128"><button type="button" id="reveal">Mostrar</button></span></label>
+<button class="cta" id="authSubmit" disabled>Entrar</button>
+</form>
+<p id="authMsg" role="status"></p>
+<button id="swapAuth">Criar uma conta</button>
+<div class="or">ou</div>
+<button id="guest" disabled>Jogar como convidado <span>→</span></button><p class="muted note">Sem histórico de partidas ou ranking.</p>
+</div></section>
+<section id="hall">
+<section class="identity">
+<div class="rowTitle"><span id="accountKind" class="kicker">CONVIDADO</span><button id="leaveAccount">Entrar</button></div>
+<p id="identityInfo" class="muted"></p>
+<div class="persona"><div id="portraitFrame"><canvas id="faceTile" width="240" height="240" aria-label="Prévia do personagem"></canvas><span id="faceFallback">⚄</span></div>
+<div><label for="nm">Nome na mesa</label><input id="nm" placeholder="Seu nome" maxlength="12" autocomplete="nickname"><button id="avatarOpen">Editar personagem <span>↗︎</span></button></div></div>
+<div id="wallet"><div id="walletHead"><span>Saldo de fichas</span><b id="balance">—</b></div><button class="big" id="claim" disabled>Resgatar 5.000 fichas</button><div id="claimStatus" role="status" aria-live="polite">Consultando saldo…</div><small>Fichas fictícias, sem valor em dinheiro.</small></div>
+</section>
+<section class="playcard"><h2>Escolha sua partida</h2>
+<div class="tabs" role="group" aria-label="Modo de jogo"><button id="modeOnline" aria-pressed="true">Online</button><button id="modeSolo" aria-pressed="false">Individual</button><button id="modeLocal" aria-pressed="false">Local</button></div>
+<div id="menuPlayer"><button id="b1" class="cta">Jogar sozinho</button><label for="botLevel">Nível da máquina</label><select id="botLevel"><option value="easy">Fácil</option><option value="medium">Médio</option><option selected value="hard">Difícil</option><option value="expert">Especialista</option></select><button id="botMode">Desafiar a máquina</button></div>
+<div id="menuLocal"><label for="np">Jogadores neste aparelho</label><select id="np"><option>2</option><option>3</option><option>4</option></select><div id="nms"></div><button class="cta" id="b2">Iniciar partida local</button></div>
+<div id="menuOnline"><label id="stakeRow" for="stake"><span>Fichas por jogador<small>0 para jogar grátis</small></span><input id="stake" type="number" inputmode="numeric" min="0" max="100000" step="1" required value="100"></label><label class="roomPrivacy"><input id="publicRoom" type="checkbox">Sala pública com espectadores</label><button class="cta" id="b3">Criar sala online</button>
+<div class="or">ou</div><label for="cd">Código de convite</label><div class="join"><input id="cd" placeholder="Código da sala" maxlength="8" autocapitalize="characters"><button id="b4">Entrar</button></div></div>
+<label class="graphicsChoice">Ambiente individual e local <select id="localScene"><option value="club">Clube clássico</option><option value="bar">Boteco brasileiro</option><option value="gold">Cassino de luxo</option><option value="farm">Fazenda</option><option value="city">Cobertura moderna</option></select></label>
+<div id="er" role="status"></div>
+</section></section>
+<footer><span id="signature">BOZÓ &nbsp; / &nbsp; CLUBE DE DADOS</span><div id="compatNotice" role="status">Modo leve 2D ativado. Você pode jogar normalmente, inclusive nas mesmas salas online que jogadores em 3D.</div><details class="settings"><summary>Configurações gráficas</summary><label class="graphicsChoice" for="graphicsMode">Gráficos <select id="graphicsMode"><option value="auto">Automático (3D ou 2D)</option><option value="light">Modo leve 2D</option></select></label><label style="color:#edd5a6;font-size:.85rem">Qualidade 3D <select id="quality3" style="width:auto;padding:6px"><option>Automática</option><option>Econômica</option><option>Alta</option><option>Ultra</option></select></label><p style="font-size:.73rem;color:#dfccab;line-height:1.45">Créditos 3D · Rosto adaptado de <a style="color:inherit" href="https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/LeePerrySmith" target="_blank" rel="noopener">Infinite, 3D Head Scan de Lee Perry-Smith</a> (<a style="color:inherit" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>). Geometria, proporções, texturas e olhos modificados. Mãos adaptadas de MakeHuman. Materiais e ambiente de Poly Haven (CC0).</p></details></footer>
+</main>
 <div class="card" id="lb" style="display:none"><div>Código da sala</div><div id="cod"></div><button class="big sec" id="cp">Copiar código</button><button class="big sec" id="inviteLink">Compartilhar convite</button><div id="pl"></div><label>Ambiente da sala <select id="roomScene"><option value="club">Clube clássico</option><option value="bar">Boteco brasileiro</option><option value="gold">Cassino de luxo</option><option value="farm">Fazenda</option><option value="city">Cobertura moderna</option></select></label><div id="lobbyStake"></div><button class="big" id="st">Começar</button><button class="big sec" id="bk">Voltar</button><small>Envie o código para até 3 amigos (máx. 4 jogadores). Cada um abre o jogo, digita o código em "Entrar". Use o mesmo código para voltar à sala neste navegador, se necessário.</small></div>
 <div class="card" id="en" style="display:none"><h2 id="et"></h2><div id="payout"></div><div id="rematchStatus" role="status" aria-live="polite"></div><div id="rematchError" role="alert"></div><button class="big" id="again">Jogar de novo</button><button class="big sec" id="endExit">Sair</button></div></div>
 <script src="./vendor/supabase-2.120.1.js" integrity="BUILD_supabase-2.120.1.js"></script>
 <script src="./vendor/three-0.128.0.js" integrity="BUILD_three-0.128.0.js"></script>
-<script src="./bozo-3d.js?v=pips38"></script>
+<script src="./bozo-3d.js?v=access41"></script>
 </body>
 </html>
+
