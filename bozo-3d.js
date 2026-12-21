@@ -1047,13 +1047,16 @@ function faceTex(n,bump=false){
   const res=smallDevice?256:512,c=canvas(res,res),g=c.getContext('2d');g.scale(res/128,res/128);
   g.fillStyle=bump?'#e8e8e8':'#fffaf0';g.fillRect(0,0,128,128);
   if(!bump){const grad=g.createRadialGradient(45,35,3,64,64,96);grad.addColorStop(0,'rgba(255,255,255,.48)');grad.addColorStop(1,'rgba(153,125,86,.12)');g.fillStyle=grad;g.fillRect(0,0,128,128)}
-  PIP[n].forEach(([x,y])=>{const px=32+x*32,py=32+y*32,q=g.createRadialGradient(px-2,py-3,3,px,py,13);
-    if(bump){q.addColorStop(0,'#151515');q.addColorStop(.75,'#333333');q.addColorStop(1,'#e8e8e8')}
-    else{q.addColorStop(0,'#080909');q.addColorStop(.76,'#0c0d0e');q.addColorStop(.9,'#20201f');q.addColorStop(1,'#b1a593')}
-    g.fillStyle=q;g.beginPath();g.arc(px,py,13,0,Math.PI*2);g.fill()});
+  // Keep each pip inside the flat face, with a dark core and a narrow recessed rim.
+  PIP[n].forEach(([x,y])=>{
+    const px=33+x*31,py=33+y*31,r=12.25,q=g.createRadialGradient(px,py,0,px,py,r);
+    if(bump){q.addColorStop(0,'#444');q.addColorStop(.64,'#555');q.addColorStop(1,'#e8e8e8')}
+    else{q.addColorStop(0,'#06080a');q.addColorStop(.94,'#07090b');q.addColorStop(1,'#343433')}
+    g.fillStyle=q;g.beginPath();g.arc(px,py,r,0,Math.PI*2);g.fill()
+  });
   return tex(c,1,1,!bump);
 }
-const DMAT=[3,4,1,6,2,5].map(n=>new T.MeshPhysicalMaterial({map:faceTex(n),bumpMap:faceTex(n,true),bumpScale:.077,roughness:.27,clearcoat:.68,clearcoatRoughness:.17,envMapIntensity:.65}));
+const DMAT=[3,4,1,6,2,5].map(n=>new T.MeshPhysicalMaterial({map:faceTex(n),bumpMap:faceTex(n,true),bumpScale:.012,roughness:.39,clearcoat:.22,clearcoatRoughness:.32,envMapIntensity:.48}));
 function rbox(s,r){const g=new T.BoxGeometry(s,s,s,10,10,10),p=g.attributes.position,n=g.attributes.normal,h=s/2-r,v=new T.Vector3(),c=new T.Vector3();
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);c.set(Math.max(-h,Math.min(h,v.x)),Math.max(-h,Math.min(h,v.y)),Math.max(-h,Math.min(h,v.z)));
     const q=v.clone().sub(c).normalize();v.copy(c).addScaledVector(q,r);p.setXYZ(i,v.x,v.y,v.z);n.setXYZ(i,q.x,q.y,q.z)}return g}
@@ -1749,7 +1752,28 @@ function renderChat(){
   if($('chat').style.display!=='none'){seen=0;chatLast=chatMsgs.at(-1)?.key||null}
   $('bd').textContent=seen>0?' '+seen:'';
 }
-function openChat(){if(!code)return;$('chat').style.display='flex';$('cb').style.display='none';renderChat()}
+let panelOrigin=null;
+function placePanel(){
+ const panel=$('chat');
+ if(!panelOrigin||panel.style.display!=='flex')return;
+ const view=window.visualViewport,x=view?.offsetLeft||0,y=view?.offsetTop||0;
+ const w=view?.width||innerWidth,h=view?.height||innerHeight;
+ const fit=(pos,start,space,size)=>Math.max(start+4,Math.min(pos,start+space-size-4));
+ panel.style.left=fit(panelOrigin.x*innerWidth,x,w,panel.offsetWidth)+'px';
+ panel.style.top=fit(panelOrigin.y*innerHeight,y,h,panel.offsetHeight)+'px';
+ panel.style.bottom=panel.style.right='auto';
+}
+function openChat(){
+ if(!code)return;
+ if(chatButton.offsetWidth){
+  const rect=chatButton.getBoundingClientRect();
+  panelOrigin={x:rect.left/innerWidth,y:rect.top/innerHeight};
+ }else if(chatPosition){
+  const b=chatBounds();
+  panelOrigin={x:b.x*chatPosition.x/innerWidth,y:b.y*chatPosition.y/innerHeight};
+ }
+ $('chat').style.display='flex';chatButton.style.display='none';renderChat();placePanel()
+}
 const chatButton=$('cb');let chatPosition=null,chatDrag=null,skipChatClick=false;
 try{const pos=JSON.parse(localStorage.getItem('bozo-chat-position'));if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y))chatPosition=pos}catch(e){}
 function chatBounds(){const w=chatButton.offsetWidth||90,h=chatButton.offsetHeight||42;return {x:Math.max(0,innerWidth-w),y:Math.max(0,innerHeight-h)}}
@@ -1778,6 +1802,10 @@ function endChatDrag(e){const d=chatDrag;if(!d||e.pointerId!==d.id)return;chatDr
 }
 for(const type of ['pointerup','pointercancel','lostpointercapture'])chatButton.addEventListener(type,endChatDrag);
 addEventListener('resize',anchorChat);
+addEventListener('resize',placePanel);
+window.visualViewport?.addEventListener('resize',placePanel);
+window.visualViewport?.addEventListener('scroll',placePanel);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(placePanel).observe($('chat'));
 if(mobileClient&&typeof ResizeObserver!=='undefined')new ResizeObserver(anchorChat).observe($('potHud'));
 $('chatMin').onclick=()=>{if(code){$('chat').style.display='none';$('cb').style.display='block';anchorChat();$('mi').blur?.()}};
 function updateChat(next){
@@ -1816,7 +1844,7 @@ function goLobby(row){
   code=row.code;roomRev=-1;gameVersion=-1;appliedVersion=-1;deferred=null;
   isHost=row.host_id===myId;lobby=[];chatMsgs=[];seen=0;chatLast=null;$('msgs').innerHTML='';$('mi').value='';
   $('mn').style.display='none';$('lb').style.display='flex';$('en').style.display='none';$('ov').style.display='flex';
-  $('cb').style.display='none';$('chat').style.display='flex';$('er').textContent='';$('neterr').textContent='';
+  openChat();$('er').textContent='';$('neterr').textContent='';
   unsub.push(detachOnline);
   styles={};acceptRoom(row);signalSeat();
   const token=epoch,c=code;
