@@ -276,7 +276,7 @@ gc.fillStyle='#fff';gc.fillRect(0,0,256,128);
 for(let i=0;i<4200;i++){gc.fillStyle='rgba(85,49,24,'+noise()*.55+')';gc.fillRect(noise()*256,noise()*128,1+noise()*3,1)}
 propFilter.map=tex(grain);propWhite.bumpMap=propFilter.map;propWhite.bumpScale=.009;
 ash.position.x=cigar.position.x=-.48;
-pack.position.set(-.61,.49,1.1);cigarette.position.set(-.62,.72,1.12);
+pack.position.set(-.61,.49,1.1);cigarette.position.set(-.36,.72,.98);
 const whisky=new T.Group();whisky.name='whisky';whisky.position.set(.92,.36,.62);sideProps.add(whisky);
 const crystal=new T.MeshPhysicalMaterial({color:0xc8e7ed,transparent:true,opacity:.22,roughness:.12,clearcoat:1,side:T.DoubleSide,depthWrite:false,envMapIntensity:1.8});
 const bright=new T.MeshStandardMaterial({color:0xcbdad7,metalness:.55,roughness:.16});
@@ -295,18 +295,18 @@ for(let i=0;i<3;i++){
 let glassHand,lastGlass=null;
 function holdGlass(){
  const h=new T.Group();
- function pad(x,y,z,w,d,l){const m=new T.Mesh(cupBall,SK);m.position.set(x,y,z);m.scale.set(w,d,l);h.add(m)}
+ function pad(x,y,z,w,d,l){const m=new T.Mesh(cupBall,itemSkin);m.position.set(x,y,z);m.scale.set(w,d,l);h.add(m)}
  pad(.72,.53,.21,.235,.396,.37);pad(.79,.39,.59,.225,.235,.39);
  for(let i=0;i<5;i++){
  const thumb=i===4,pts=[];
  for(let j=0;j<=10;j++){const a=(thumb?1:-1)*(.08+j*(thumb?.134:.154-i*.009)),r=thumb?.674:.645-i*.008;
  pts.push(new T.Vector3(Math.cos(a)*r,thumb?.51+.025*j:.805-i*.179-.042*Math.sin(j*.34),Math.sin(a)*r))}
  const rad=thumb?.108:.084;
- h.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),16,rad,10,false),SK));
+ h.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),16,rad,10,false),itemSkin));
  const v=pts[10];pad(v.x,v.y,v.z,rad,rad,rad);
  const nail=new T.Mesh(cupBall,nailMat);nail.scale.set(.062,.046,.018);nail.position.copy(v);nail.position.z+=(thumb?1:-1)*rad*.9;h.add(nail)
  }
- const sleeve=new T.Mesh(new T.CylinderGeometry(.26,.46,3.7,20),new T.MeshStandardMaterial({color:0x070c10,roughness:.9}));
+ const sleeve=new T.Mesh(new T.CylinderGeometry(.26,.46,3.7,20),itemCloth);
  sleeve.rotation.x=-1.32;sleeve.position.set(.8,-.105,2.58);h.add(sleeve);sc.add(h);return h
 }
 function sip(now){
@@ -316,7 +316,7 @@ function sip(now){
  item.visible=!hold;copy.visible=hold;
  copy.position.lerpVectors(p,view(.035,-1.26,-3.65),lift);copy.position.y+=1.24*Math.sin(lift*Math.PI);
  copy.quaternion.copy(q).slerp(cam.quaternion.clone().multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),.63*tilt)),lift);
- glassHand.position.lerpVectors(view(4,-3,-3),copy.position,reach);glassHand.quaternion.copy(copy.quaternion);
+ glassHand.position.lerpVectors(view(4,-3,-3),copy.position,reach);glassHand.quaternion.copy(copy.quaternion);glassHand.position.y+=.61*Math.sin(reach*Math.PI);
  const slope=hold?Math.max(-.72,Math.min(.72,-new T.Vector3(0,0,1).applyQuaternion(copy.quaternion).y/Math.max(.45,new T.Vector3(0,1,0).applyQuaternion(copy.quaternion).y)+.085*Math.sin(15*t)*Math.sin(lift*Math.PI))):0;
  const attr=copy.getObjectByName('drink').geometry.attributes.position;
  for(let j=0;j<attr.count;j++)if(liquid.attributes.position.getY(j)>0)attr.setY(j,.23+slope*attr.getZ(j));
@@ -376,7 +376,7 @@ async function clubMap(name,x=1,y=1,linear=false){
 }
 function dirtyClub(){frameDirty=true;shadowDirty=true}
 async function loadClub(){
- const tasks=[
+ const tasks=[loadGrips(),
  clubMesh('ivory').then(g=>{
  const materials=[new T.MeshStandardMaterial({color:0xfff1d9,roughness:.253,envMapIntensity:.39}),new T.MeshStandardMaterial({color:0x050709,roughness:.43,envMapIntensity:.09})];
  salon.resin=materials[0];for(const d of DM){d.geometry=g;d.scale.setScalar(SZ/1.22);d.material=materials}
@@ -418,6 +418,7 @@ function portrait3D(head,hair,beard,nose,mouth,eye,skin){
  const geo=salon.head.clone(),pos=geo.attributes.position,uv=geo.attributes.uv;
  const sheet=canvas(1024,1024),ctx=sheet.getContext('2d'),rd=prng(107+beard);
  ctx.drawImage(salon.skin.image,0,0,1024,1024);
+ const tones=[];
  for(let i=0;i<pos.count;i++){
  let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),a=Math.abs(x);
  const zone=(px,py,w,h)=>Math.exp(-(((a-px)/w)**2+((y-py)/h)**2));
@@ -426,11 +427,17 @@ function portrait3D(head,hair,beard,nose,mouth,eye,skin){
  z+=ns*[-.035,.022,.064,-.078,.109][nose]+ms*[0,.024,.05,-.024,.018][mouth];
  x*=1+ns*[-.07,.065,.33,-.12,.02][nose]+ms*[-.066,.11,.036,-.16,.08][mouth];
  y+=ms*(a-.1)*[0,.12,-.085,.031,.23][mouth];
- z-=.045*zone(.39,.025,.185,.072)
+ z-=.045*zone(.39,.025,.185,.072);
+ z+=.034*zone(.39,.214,.29,.097)+.052*zone(.57,-.27,.246,.201)+.038*zone(0,-1.13,.33,.145);
+ x*=1+.059*zone(.58,-.93,.37,.36);
+ 
  }
+ const front=ss(.48,.91,z),warm=front*(.18*zone(.55,-.31,.29,.24)+.27*zone(.12,-.827,.27,.086));
+ const light=1+front*(.105*zone(.48,-.22,.27,.104)+.09*zone(.013,-.19,.082,.27)-.22*zone(.395,.097,.237,.088)-.14*zone(.135,-.494,.139,.056)-.18*zone(0,-.975,.253,.055));
+ tones.push(light*(1+warm*.46),light*(1-warm*.48),light*(1-warm*.34));
  pos.setXYZ(i,x,y,z)
  }
- geo.computeVertexNormals();
+ geo.setAttribute('color',new T.Float32BufferAttribute(tones,3));geo.computeVertexNormals();
  if(beard){
  const ids=geo.index.array;
  for(let f=0;f<ids.length;f+=3){
@@ -448,7 +455,7 @@ function portrait3D(head,hair,beard,nose,mouth,eye,skin){
  }
  const skinTex=tex(sheet);skinTex.flipY=false;
  const tone=skins.indexOf(skin),tint=[0xffefdf,0xe4cba9,0xbc926c,0x825033,0x47281e][tone];
- const mat=new T.MeshStandardMaterial({map:skinTex,normalMap:salon.normal,normalScale:new T.Vector2(.55,-.55),color:tint,roughness:.64,envMapIntensity:.32});
+ const mat=new T.MeshStandardMaterial({map:skinTex,normalMap:salon.normal,normalScale:new T.Vector2(.78,-.78),vertexColors:true,color:tint,roughness:.54,envMapIntensity:.45});
  const smile=pos.clone(),surprise=pos.clone();
  for(let i=0;i<pos.count;i++){
   const x=Math.abs(pos.getX(i)),y=pos.getY(i),z=pos.getZ(i);if(z<.48)continue;
@@ -461,14 +468,19 @@ function portrait3D(head,hair,beard,nose,mouth,eye,skin){
  const eyes=head.userData.eyes=[];
  for(const sign of [-1,1]){
  const c=canvas(256,104),g=c.getContext('2d');
- g.fillStyle='#30211b';g.fillRect(0,0,256,104);
- const sh=g.createLinearGradient(0,5,0,98);sh.addColorStop(0,'#634b3d');sh.addColorStop(.46,'#e3d7bd');sh.addColorStop(1,'#af9483');g.fillStyle=sh;
- g.beginPath();g.moveTo(4,61);g.quadraticCurveTo(123,-34,252,55);g.quadraticCurveTo(125,132,4,61);g.fill();
- const iris=g.createRadialGradient(127,58,14,127,58,42);
- iris.addColorStop(0,'#1a1410');iris.addColorStop(.61,['#835f37','#558364','#5987a8','#af8245','#767978'][eye]);iris.addColorStop(1,'#171513');
- g.fillStyle=iris;g.beginPath();g.arc(128,53,41,0,7);g.fill();g.fillStyle='#100e0d';g.beginPath();g.arc(128,53,21,0,7);g.fill();g.fillStyle='#fff';g.fillRect(104,31,14,13);
- const eyeGeo=new T.PlaneGeometry(.33,.118,16,6),p=eyeGeo.attributes.position;
- for(let j=0;j<p.count;j++){const u=p.getX(j)/.175;p.setY(j,p.getY(j)*(1-.92*u*u));p.setZ(j,.024*(1-u*u)-.055*sign*u)}
+ g.fillStyle='#43271f';g.fillRect(0,0,256,104);
+ const white=g.createRadialGradient(128,68,6,128,68,135);
+ white.addColorStop(0,'#fff2df');white.addColorStop(.61,'#e6d5c4');white.addColorStop(1,'#955c50');
+ g.fillStyle=white;g.fillRect(0,0,256,104);
+ const iris=g.createRadialGradient(128,45,20,128,45,52);
+ iris.addColorStop(0,'#21150f');iris.addColorStop(.62,['#67442b','#49654c','#466d86','#946b3b','#626669'][eye]);iris.addColorStop(1,'#171419');
+ g.fillStyle=iris;g.beginPath();g.ellipse(128,45,49,65,0,0,7);g.fill();
+ for(let k=0;k<124;k++){const a=k*.05067;g.strokeStyle=k%3?'#1c121024':'#fff4b225';g.beginPath();g.moveTo(128+24*Math.cos(a),45+32*Math.sin(a));g.lineTo(128+43*Math.cos(a+.025),45+55*Math.sin(a+.025));g.stroke()}
+ g.fillStyle='#100e0d';g.beginPath();g.ellipse(128,45,26,34,0,0,7);g.fill();
+ const shade=g.createLinearGradient(0,0,0,104);shade.addColorStop(0,'#211210fc');shade.addColorStop(.36,'#32191053');shade.addColorStop(.79,'#421e1500');shade.addColorStop(.94,'#80382845');shade.addColorStop(1,'#673325ac');g.fillStyle=shade;g.fillRect(0,0,256,104);
+ g.fillStyle='#fff9ee';g.beginPath();g.ellipse(111,34,9,8,0,0,7);g.fill();g.fillStyle='#ffe9ca9c';g.beginPath();g.arc(145,67,4,0,7);g.fill();
+ const eyeGeo=new T.PlaneGeometry(.35,.112,20,8),p=eyeGeo.attributes.position;
+ for(let j=0;j<p.count;j++){const u=p.getX(j)/.175;p.setY(j,p.getY(j)*(1-.96*u*u)+.009*sign*u);p.setZ(j,.024*(1-u*u)-.055*sign*u)}
  const e=new T.Mesh(eyeGeo,new T.MeshBasicMaterial({map:tex(c)}));e.position.set(sign*.386,.026,1.019);e.userData.portrait=true;head.add(e);eyes.push(e)
  }
 }
@@ -529,11 +541,11 @@ function sculpt(head,hair,beard,nose,mouth,eye,skin){
  for(let i=0;i<v.count;i++){
  const a=v.getX(i)*Math.PI*2,t=v.getY(i)+.5,front=Math.max(0,Math.cos(a)),back=Math.max(0,-Math.cos(a));
  const locks=.087*Math.sin(11*a)+.045*Math.cos(23*a)+.049*rndHair();
- const base=-.09+.93*front**.65+.06*Math.sin(5*a)+(hair===2?.16*Math.sin(3*a)*front:0)-.66*back+(hair===4?-(1.46+locks)*(1-ss(.04,.57,front))+.22*Math.sin(3*a)*front:.032*Math.sin(11*a));
+ const base=-.09+.93*front**.65+.06*Math.sin(5*a)+(hair===2?.106*Math.sin(3*a)*front-.21*front+.06*Math.sin(9*a)*front:0)-.66*back+(hair===4?-(1.46+locks)*(1-ss(.04,.57,front))+.22*Math.sin(3*a)*front:.032*Math.sin(11*a));
  const curl=hair===3?.089*Math.cos(a*19+t*12)*Math.sin(t*32-a*6):hair===2?.047*Math.sin(a*9+t*8):.012*Math.sin(a*17+t*8);
  const h=base+(1.55-base)*Math.sin(t*Math.PI/2),r=Math.sqrt(Math.max(.0001,1-(Math.max(0,h-.44)/1.11)**2))*(1.023+(hair===3?.18:hair===4?.129:.034)+curl+.018*Math.sin(36*a+t*13));
  const wave=hair===4?(.055*Math.sin(10*a+h*4)+.095*Math.max(-h,0)+locks*.28):0;
- v.setXYZ(i,Math.sin(a)*(r+wave)-(hair===2?.16*t:.058*t),h+(hair===3?.32:hair===2?.218:.143)*t+curl*t,Math.cos(a)*(r*1.156+wave)-.116-.18*Math.max(-h,0));
+ v.setXYZ(i,Math.sin(a)*(r+wave)-(hair===2?.16*t:.058*t),h+(hair===3?.32:hair===2?.137:.118)*t+curl*t,Math.cos(a)*(r*1.196+wave+.076*front*(1-t))-.116-.18*Math.max(-h,0));
  const q=(.39+rndHair()*.33+.19*Math.cos(31*a+t*12)+.11*Math.sin(17*a-8*t))*(.74+t*.34);colors.push(.051*q,.033*q,.024*q)
  }
  const strands=canvas(1024,512),d=strands.getContext('2d');d.fillStyle='#91847a';d.fillRect(0,0,1024,512);
@@ -550,6 +562,11 @@ function sculpt(head,hair,beard,nose,mouth,eye,skin){
 // Four independent curved fingers and an opposing thumb wrap the real prop.
 function actorGrip(a,kind){
  const glass=kind==='whisky',cigar=kind==='cigar',g=new T.Group(),mat=a.gripSkin,nails=a.gripNails;
+ if(grips[kind]){
+  const m=gripMesh(kind,mat),wrist=glass?new T.Vector3(.82,.28,.86):new T.Vector3(.72,-.31,1.124);
+  if(glass){m.scale.z=-1;wrist.z*=-1}
+  g.add(m);return {g,wrist}
+ }
  const pad=(x,y,z,rx,ry,rz,material=mat)=>{const m=new T.Mesh(characterBall,material);m.position.set(x,y,z);m.scale.set(rx,ry,rz);g.add(m);return m};
  function digit(pts,r){
   const curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));
@@ -644,7 +661,7 @@ function tailorSeated(source){
 }
 function person(style){
  const [hair,beard,nose,mouth,eye,shirt,tone]=[...style].map(Number),skin=skins[tone],dark=0x30221b,lip=[0xa65448,0x914338,0x873f38,0x73362d,0x572224][tone],root=new T.Group(),head=new T.Group();
- head.position.y=4.43;head.scale.set(.861,.968,1.01);root.add(head);
+ head.position.y=4.43;head.scale.set(.935,.965,1.01);root.add(head);
  const batch=new T.InstancedMesh(characterBall,cloth,108);batch.frustumCulled=false;head.add(batch);
  const tmp=new T.Object3D();let n=0;
  function dot(x,y,z,a,b,c,color,rz=0,rx=0){
@@ -686,7 +703,13 @@ function person(style){
  }
  const jersey=garment(bodyGeo);
  if(salon.seated){jersey.material.morphTargets=true;jersey.material.side=T.FrontSide;jersey.userData.sharedBody=true}
- const throat=new T.Mesh(new T.CylinderGeometry(.545,.635,1.26,36),new T.MeshStandardMaterial({color:skinColor(skin).multiplyScalar(.76),roughness:.75}));
+ const neckGeo=new T.LatheGeometry([[.52,-.67],[.563,-.38],[.597,-.18],[.601,.09],[.585,.36],[.596,.68]].map(q=>new T.Vector2(...q)),40),np=neckGeo.attributes.position,nc=[];
+ for(let i=0;i<np.count;i++){
+  const x=np.getX(i),y=np.getY(i),z=np.getZ(i),tendon=Math.exp(-(((Math.abs(x)-.32-y*.34)/.103)**2))*ss(0,.38,z);
+  np.setZ(i,z+.043*tendon+.041*Math.exp(-((x*x+y*y)/.058))*ss(0,.38,z));const ao=.82-.32*ss(-.155,.33,y)-.34*(1-ss(-.47,-.15,y))+.062*tendon;nc.push(ao,ao*.97,ao*.95)
+ }
+ neckGeo.setAttribute('color',new T.Float32BufferAttribute(nc,3));neckGeo.computeVertexNormals();
+ const throat=new T.Mesh(neckGeo,new T.MeshStandardMaterial({color:skinColor(skin).multiplyScalar(1.18),roughness:.71,vertexColors:true}));
  throat.userData.portrait=true;throat.position.set(0,2.864,-.018);root.add(throat);
  sculpt(head,hair,beard,nose,mouth,eye,skin);
  if(!salon.head)for(const side of [-1,1]){
@@ -802,11 +825,11 @@ function stagePeople(now){
   if(!a.prop){
    a.act=info.act;a.prop=tables[seatOf(i)][info.act].clone();a.prop.visible=true;a.root.add(a.prop);
    a.grips??={};a.grip=a.grips[info.act]??(a.grips[info.act]=actorGrip(a,info.act));a.prop.add(a.grip.g);
-   a.prop.scale.set(.85,1.08,1.04);
+   a.prop.scale.setScalar(.96);
   }
-  const tilt=glass?-.66*k:0,rot=glass?0:1.18*k+.17*(1-k);
+  const tilt=glass?-.57*k:0,rot=glass?0:1.18*k+.17*(1-k);
   a.prop.position.set(1.98*(1-k)+(glass?.06:info.act==='cigar'?-.27:-.12)*k,.75+(glass?2.13:2.92)*k,1.43+(glass?.04:.32)*k);
-  a.prop.rotation.set(tilt,rot,0);a.prop.updateMatrix();
+  a.prop.rotation.set(tilt,rot,0);if(!glass&&grips.cigar)a.prop.rotateX(-.82*(1-k));a.prop.updateMatrix();
   a.arm.visible=a.hand.visible=false;actorArm(a,a.grip);
   if(!glass){if(!a.cloud){a.cloud=new T.Sprite(new T.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false}));a.root.add(a.cloud)}
    a.cloud.visible=true;a.cloud.position.set(0,3.5+t*.51,2);a.cloud.scale.setScalar(.6+t*.47);a.cloud.material.opacity=.34*k}
@@ -814,16 +837,16 @@ function stagePeople(now){
  });return active
 }
 
-let puff=null,gesture=null;
+let puff=null,gesture=null;const itemHands={};
 function pinch(){
  const hand=new T.Group(),sphere=new T.SphereGeometry(1,24,16);
- function oval(x,y,z,w,h,d,mat=SK){const m=new T.Mesh(sphere,mat);m.position.set(x,y,z);m.scale.set(w,h,d);hand.add(m);return m}
- function segment(a,b,r,s,mat=SK){const u=new T.Vector3(...a),v=new T.Vector3(...b),m=new T.Mesh(new T.CylinderGeometry(s,r,u.distanceTo(v),20),mat);m.position.lerpVectors(u,v,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.sub(u).normalize());hand.add(m)}
+ function oval(x,y,z,w,h,d,mat=itemSkin){const m=new T.Mesh(sphere,mat);m.position.set(x,y,z);m.scale.set(w,h,d);hand.add(m);return m}
+ function segment(a,b,r,s,mat=itemSkin){const u=new T.Vector3(...a),v=new T.Vector3(...b),m=new T.Mesh(new T.CylinderGeometry(s,r,u.distanceTo(v),20),mat);m.position.lerpVectors(u,v,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.sub(u).normalize());hand.add(m)}
  oval(.47,-.33,.56,.41,.22,.43).rotation.z=-.37;
  oval(.66,-.33,.39,.21,.19,.32);
  segment([.56,-.38,.78],[.84,-.51,1.43],.235,.31);
- segment([.70,-.45,1.12],[.81,-.5,1.37],.31,.34,cuffMat);
- segment([.79,-.5,1.31],[1.55,-.8,3.6],.36,.55,SLM);
+ segment([.70,-.45,1.12],[.81,-.5,1.37],.31,.34,itemCuff);
+ segment([.79,-.5,1.31],[1.55,-.8,3.6],.36,.55,itemCloth);
  for(let i=0;i<5;i++){
  const x=.39-i*.166,y=-.07-i*.065;
  const pts=i===4?[[.68,-.32,.48],[.75,-.26,.26],[.57,-.18,.06],[.41,-.16,0]]:i===0?[[x,y,.48],[.34,.13,.27],[.29,.195,.04],[.21,.15,-.14]]:[[x,y,.48],[x-.04,y+.06,.19],[x+.015,y-.08,.08],[x+.13,y-.17,.16]];
@@ -844,7 +867,7 @@ function pickProp(){
    const at=performance.now();
    if(!lastGlass||lastGlass.table!==table||at-lastGlass.at>520){lastGlass={table,at};return true}
    lastGlass=null;const item=table.whisky,copy=item.clone();copy.getObjectByName('drink').geometry=liquid.clone();sc.add(copy);
-   glassHand=glassHand||holdGlass();glassHand.visible=true;
+   dressHands(homeView(),itemSkin,itemCloth,itemCuff);glassHand=glassHand||(grips.whisky?propHand("whisky"):holdGlass());glassHand.visible=true;
    puff={drink:true,seat,item,copy,at,p:item.getWorldPosition(new T.Vector3()),q:item.getWorldQuaternion(new T.Quaternion())};
    signalSeat("whisky");return sip(at)
  }
@@ -852,7 +875,9 @@ function pickProp(){
  const kind=RC.intersectObjects([table.cigar,table.ash],true).length?'cigar':RC.intersectObjects([table.cigarette,table.pack],true).length?'cigarette':null;
  if(!kind)return false;
  const item=table[kind],copy=item.clone(),tip=copy.getObjectByName(kind+'Tip');tip.material=tip.material.clone();sc.add(copy);
- gesture=gesture||pinch();gesture.visible=true;gesture.scale.setScalar(kind==='cigar'?1:.84);
+ dressHands(homeView(),itemSkin,itemCloth,itemCuff);
+ gesture=itemHands[kind]??(itemHands[kind]=grips[kind]?propHand(kind):pinch());gesture.visible=true;
+ gesture.scale.setScalar(grips[kind]||kind==='cigar'?1:.84);
  puff={seat,item,copy,tip,at:performance.now(),p:item.getWorldPosition(new T.Vector3()),q:item.getWorldQuaternion(new T.Quaternion())};
  signalSeat(kind);updateDecor(puff.at);return true
 }
@@ -869,6 +894,10 @@ function updateDecor(now){
  copy.position.lerpVectors(p,view(-.14,-.61,-3.16),lift);copy.position.y+=Math.sin(lift*Math.PI)*1.8;
  copy.quaternion.copy(q).slerp(cam.quaternion.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(.04,-.99,-.32))),lift);
  gesture.position.lerpVectors(view(4,-3,-3),copy.position,grab);gesture.quaternion.copy(copy.quaternion);
+ if(grips.cigar){
+  // Roll the wrist away from the tray about the actual axis of the shaft.
+  gesture.rotateX(-1.52*(1-lift));gesture.position.y+=.54*Math.sin(grab*Math.PI)
+ }
  tip.material.emissiveIntensity=ss(.8,1.76,t)*(1-ss(2.16,3.25,t))*3.2;
  const ember=tip.getWorldPosition(new T.Vector3());
  wisps.forEach((m,i)=>{const u=(t-(i<4?1.49:2.27)-i*.055)/1.65;m.visible=u>0&&u<1;if(!m.visible)return;
@@ -1212,6 +1241,82 @@ function wallAt(y){
   }
   return radius;
 }
+// Four continuous meshes in object coordinates. Share their buffers across seats.
+const grips={},itemSkin=SK.clone(),itemCloth=SLM.clone(),itemCuff=cuffMat.clone();
+const propNails=nailMat.clone();
+function fingertips(m,kind,mat){
+ const cup=kind==='cup',glass=kind==='whisky',tips=[];
+ if(cup||glass){
+  for(let i=0;i<4;i++){
+   const a=(cup?[1.12,1.21,1.12,.91]:[1.69,1.8,1.67,1.4])[i]-.13;
+   const r=(cup?[.117,.118,.106,.093]:[.09,.091,.084,.074])[i];
+   tips.push([Math.cos(a),0,-Math.sin(a),cup?.366-.232*i-.016:.819-.184*i-.016,r])
+  }
+  tips.push(cup?[.622,0,.783,.363,.129]:[.233,0,.972,.738,.11])
+ }else tips.push([0,.79,-.61,0,.077]);
+ const nails=new T.InstancedMesh(cupBall,mat,tips.length),o=new T.Object3D(),ray=new T.Raycaster();
+ tips.forEach(([x,y,z,h,r],i)=>{
+  const n=new T.Vector3(x,y,z).normalize(),origin=n.clone().multiplyScalar(2);
+  origin.y+=h;if(!cup&&!glass)origin.x=.17;
+  ray.set(origin,n.clone().negate());const hit=ray.intersectObject(m,false)[0];
+  if(!hit){o.scale.setScalar(0)}else{
+   o.position.copy(hit.point).addScaledVector(n,-r*.102);
+   o.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),n);
+   o.scale.set(r*.175,r*.51,r*.62)
+  }
+  o.updateMatrix();nails.setMatrixAt(i,o.matrix)
+ });
+ m.add(nails)
+}
+
+function dressHands(index,skin,cloth,cuff){
+ const who=styleFor(index),shade=+who[5],knit=salon.cuff||null;
+ skin.color.copy(skinColor(skins[+who[6]]));skin.roughness=.76;skin.clearcoat=.008;skin.envMapIntensity=.17;
+ (skin===SK?nailMat:propNails).color.copy(skin.color).lerp(skinColor(0xeeb19d),.34);
+ for(const m of [cloth,cuff]){
+  m.color.copy(skinColor(shirts[shade])).multiplyScalar((shade===4?2.47:1.57)*(m===cuff?.82:1));
+  if(m.map!==knit){m.map=m.bumpMap=knit;m.bumpScale=.007;m.needsUpdate=true}
+ }
+}
+function gripMesh(kind,material){
+ const m=new T.Mesh(grips[kind],material);m.castShadow=m.receiveShadow=true;
+ return m
+}
+async function loadGrips(){
+ const src=await clubMesh('grips'),poses=['cup','whisky','cigar','cigarette'];
+ if(src.groups.length!==4)throw Error('grips');
+ src.groups.forEach(({start,count},j)=>{
+  const ids=src.index.array.slice(start,start+count),a=Math.min(...ids),b=Math.max(...ids);
+  const geo=new T.BufferGeometry(),p=new T.Float32BufferAttribute(src.attributes.position.array.slice(3*a,3*b+3),3);
+  for(let n=0;n<p.count;n++){
+   let x=p.getX(n),y=p.getY(n),z=p.getZ(n);
+   const d=j<2?Math.hypot(x,z):Math.hypot(y,z),limit=[j===0?wallAt(y)+.009:0,.515+.056*y,.153,.070][j];
+   if(d<limit&&d>0){if(j<2)x*=limit/d;else y*=limit/d;z*=limit/d}
+   p.setXYZ(n,x,y,z)
+  }
+  geo.setAttribute('position',p);geo.setIndex(new T.BufferAttribute(ids.map(i=>i-a),1));geo.computeVertexNormals();
+  grips[poses[j]]=geo
+ });
+ src.dispose();
+ for(const h of CUP_HANDS){
+  h.g.traverse(o=>{if(o.isMesh)o.geometry.dispose()});h.g.clear();h.fingers=[];
+  const m=gripMesh('cup',SK);fingertips(m,'cup',nailMat);m.scale.x=h.s;h.g.add(m);h.sculpt=m;h.wrist=new T.Vector3(1.51*h.s,-.2,.78)
+ }
+}
+function propHand(kind){
+ const glass=kind==='whisky',g=new T.Group(),m=gripMesh(kind,itemSkin);fingertips(m,kind,propNails);g.add(m);
+ const a=glass?new T.Vector3(.82,.28,.86):new T.Vector3(.72,-.31,1.124);
+ const b=glass?new T.Vector3(.95,.15,1.32):new T.Vector3(.89,-.42,1.51);
+ const c=glass?new T.Vector3(1.61,-.82,3.8):new T.Vector3(1.76,-.98,3.82);
+ const axis=c.clone().sub(b).normalize(),edge=b.clone().addScaledVector(axis,.21);
+ function span(p,q,r,s,mat){
+  const dir=q.clone().sub(p),o=new T.Mesh(new T.CylinderGeometry(s,r,dir.length()+.065,24),mat);
+  o.quaternion.setFromUnitVectors(UP,dir.normalize());o.position.lerpVectors(p,q,.5);o.castShadow=o.receiveShadow=true;g.add(o)
+ }
+ span(a,b,.18,.213,itemSkin);span(b,edge,.232,.252,itemCuff);span(edge,c,.248,.437,itemCloth);
+ sc.add(g);return g
+}
+
 function hand(s){
   const g=new T.Group(),mirror=x=>s*x;
   function blob(x,y,z,rx,ry,rz,mat=SK,parent=g){const m=new T.Mesh(cupBall,mat);m.position.set(mirror(x),y,z);m.scale.set(rx,ry,rz);m.castShadow=true;parent.add(m);return m}
@@ -1267,7 +1372,7 @@ function hand(s){
     for(const key in attrs)merged.setAttribute(key,new T.Float32BufferAttribute(attrs[key],key==='uv'?2:3));
     merged.setIndex(idx);const part=new T.Mesh(merged,SK);part.castShadow=true;parent.add(part)
   }
-  const arm=[SK,cuffMat,new T.MeshStandardMaterial({color:0x050708,roughness:.91,roughnessMap:propFilter.map})].map((mat,i)=>{
+  const arm=[SK,cuffMat,SLM].map((mat,i)=>{
     const tube=new T.Mesh(new T.CylinderGeometry([.39,.46,.68][i],[.36,.42,.47][i],1,24),mat);tube.castShadow=true;tube.visible=false;RP.add(tube);return tube
   });
   RIG.add(g);CUP_HANDS.push({g,fingers,thumb,s,arm});
@@ -1281,6 +1386,10 @@ function gripMotion(t){
     const base=w.clone().lerp(reach,.107),end=w.clone().lerp(reach,.14);base.x+=h.s*.08;end.x+=h.s*.1;
     const chain=[w,base,end,reach];
     h.arm.forEach((m,i)=>{m.visible=RIG.visible;if(!m.visible)return;const diff=chain[i+1].clone().sub(chain[i]);m.position.lerpVectors(chain[i],chain[i+1],.5);m.scale.y=diff.length()+(i===0?.32:.085);m.quaternion.setFromUnitVectors(UP,diff.normalize())});
+    if(h.sculpt){
+      const squeeze=1-.006*shake*(.72+.28*Math.cos(19*t));
+      h.sculpt.scale.set(h.s*squeeze,1,squeeze)
+    }
     for(const f of h.fingers){f.g.rotation.y=h.s*shake*Math.sin(t*26+f.i*.6)*.003;f.g.position.x=0}
     h.thumb.rotation.y=h.s*shake*Math.sin(t*23)*.006;
   }
@@ -1468,7 +1577,7 @@ function play(power=.5){
   pendingThrow=null;slide=[];
   if(compatibleMode)$('compatDice').style.setProperty('--shake-time',(.36-.24*power)+'s');
   if(compatibleMode){busy=true;start=performance.now();pm=null;R_=G.rl.map(i=>({i,yw:yaw[i]}));sndRoll(G.rl.length);ui();return}
-  const seed=freshVisualSeed(),r=prng(seed);cupPhase=r()*Math.PI*2;SLM.color.setHex(PC[G.turn%4]).convertSRGBToLinear().multiplyScalar(.35);const who=styleFor(G.turn);SK.color.copy(skinColor(skins[+who[6]]));CUP_HANDS.forEach(h=>h.arm[2].material.color.copy(skinColor(shirts[+who[5]])));RP.rotation.y=ang(seatOf(G.turn));busy=true;start=performance.now();pm=null;orientPot();sndRoll(G.rl.length);
+  const seed=freshVisualSeed(),r=prng(seed);cupPhase=r()*Math.PI*2;dressHands(G.turn,SK,SLM,cuffMat);RP.rotation.y=ang(seatOf(G.turn));busy=true;start=performance.now();pm=null;orientPot();sndRoll(G.rl.length);
   // Capture initial positions and release points up front: skipped animation frames cannot change the path.
   R_=G.rl.map((i,order)=>{
     const off=new T.Vector3((r()-.5)*.68,0,(r()-.5)*.68),ax=new T.Vector3(r()-.5,r()-.5,r()-.5).normalize();
