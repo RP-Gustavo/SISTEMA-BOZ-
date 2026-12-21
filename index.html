@@ -534,6 +534,8 @@ body #ov:has(#lobbyHome:not([style*="display: none"])){padding:0;align-items:fle
 }
 @media(max-width:365px){#lobbyHome[data-palette=ruby] .headline{padding-right:102px}}
 
+</style><style>
+#compatGame .compatBoard{border-radius:clamp(36px,8vw,100px);border-color:var(--game-rail,#523222);background:radial-gradient(ellipse at 50% 30%,#ffffff15,#0005),var(--game-felt,#18452e);box-shadow:inset 0 0 0 2px var(--game-trim,#c2a266),inset 0 0 35px #0007,0 15px 46px #0006;padding:20px}
 </style></head>
 <body>
 <div id="v"></div><div id="mobileGraphicsError" role="alert"><div class="card"><h2>O 3D não pôde iniciar</h2><div>Seu smartphone precisa de suporte a WebGL. Abra o jogo em um navegador atualizado, feche outras abas e tente novamente.</div><div id="mobileErrorRoom"></div><button class="big" id="retry3D">Tentar novamente</button></div></div>
@@ -592,7 +594,7 @@ body #ov:has(#lobbyHome:not([style*="display: none"])){padding:0;align-items:fle
 <div class="card" id="en" style="display:none"><h2 id="et"></h2><div id="payout"></div><div id="rematchStatus" role="status" aria-live="polite"></div><div id="rematchError" role="alert"></div><button class="big" id="again">Jogar de novo</button><button class="big sec" id="endExit">Sair</button></div></div>
 <script src="./vendor/supabase-2.120.1.js" integrity="BUILD_supabase-2.120.1.js"></script>
 <script src="./vendor/three-0.128.0.js" integrity="BUILD_three-0.128.0.js"></script>
-<script src="./bozo-3d.js?v=privacy42" integrity="BUILD_bozo-3d.js"></script>
+<script src="./bozo-3d.js?v=mesa43" integrity="BUILD_bozo-3d.js"></script>
 </body>
 </html>
 
