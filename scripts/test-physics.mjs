@@ -22,7 +22,7 @@ for(let n=1;n<=5;n++)for(let seed=0;seed<20;seed++){
  for(const tr of d.shake){
   assert.equal(tr.length,157);
   motion+=Math.hypot(...tr[75].slice(0,3).map((v,i)=>v-tr[0][i]));
-  for(const f of tr){assert(f.every(Number.isFinite));for(let i=0;i<8;i++){const p=apply([i&1?.298:-.298,i&2?.298:-.298,i&4?.298:-.298],f.slice(3));maxR=Math.max(maxR,Math.hypot(p[0]+f[0],p[2]+f[2])+.099);minY=Math.min(minY,p[1]+f[1]-.099);maxY=Math.max(maxY,p[1]+f[1]+.099)}}
+  for(const f of tr){assert(f.every(Number.isFinite));for(let i=0;i<8;i++){const p=apply([i&1?.270:-.270,i&2?.270:-.270,i&4?.270:-.270],f.slice(3));maxR=Math.max(maxR,Math.hypot(p[0]+f[0],p[2]+f[2])+.098);minY=Math.min(minY,p[1]+f[1]-.098);maxY=Math.max(maxY,p[1]+f[1]+.098)}}
  }
  for(const tr of d.tracks)assert(tr.at(-1)[4].every(Number.isFinite));runs++;
 }

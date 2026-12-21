@@ -22,13 +22,13 @@ function cup(slots,seed){
   wall(0,1.025,0,1.25,.065,1.25);
   const bodies=slots.map(s=>{
    const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(...s).setCcdEnabled(true).setAngularDamping(.65).setLinearDamping(.55));
-   world.createCollider(R.ColliderDesc.roundCuboid(.298,.298,.298,.099).setFriction(.44).setRestitution(.34),body);return body
+   world.createCollider(R.ColliderDesc.roundCuboid(.270,.270,.270,.098).setFriction(.44).setRestitution(.34),body);return body
   });
   const tracks=bodies.map(()=>[]);
   for(let k=0;k<=156;k++){
    const t=k/120,amp=Math.min(1,t/.17,(1.3-t)/.22),p=t*20+seed%97;
    if(k){
-    world.gravity=vec(amp*(24*Math.sin(p)+8*Math.sin(p*1.91)),-17+amp*21*Math.cos(p*1.36),amp*21*Math.cos(p*.83));
+    world.gravity=vec(amp*(24*Math.sin(p)+8*Math.sin(p*1.91)),-17+amp*31*Math.cos(p*1.36),amp*21*Math.cos(p*.83));
     if(k%14===0)for(const b of bodies)b.applyTorqueImpulse(vec((random()-.5)*.12,(random()-.5)*.12,(random()-.5)*.12),true);
     world.step()
    }
@@ -50,7 +50,7 @@ function table(bodies,boxes,piles){
     const b=bodies[i];
     if(!rb[i]&&k/120>=b.delay){
      const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(b.x,b.y,b.z).setRotation(b.q).setLinvel(b.vx,b.vy,b.vz).setAngvel(b.ax).setCcdEnabled(true).setAngularDamping(.86).setLinearDamping(.23));
-     world.createCollider(R.ColliderDesc.roundCuboid(.45,.45,.45,.16).setFriction(.56).setRestitution(.34),body);rb[i]=body
+     world.createCollider(R.ColliderDesc.roundCuboid(.41,.41,.41,.15).setFriction(.56).setRestitution(.34),body);rb[i]=body
     }
     if(!rb[i]){tracks[i].push([b.x,b.y,b.z,0]);continue}
     const p=rb[i].translation(),q=rb[i].rotation(),v=rb[i].linvel().y;
