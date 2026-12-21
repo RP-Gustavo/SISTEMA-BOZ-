@@ -1115,9 +1115,9 @@ function dieSupport(q){const {x,y,z,w}=q;return (SZ/2-.19)*(Math.abs(2*(x*y+z*w)
 // Fixed-step visual simulation. Never chooses/scores the dice value.
 let physics3D=null,rapier=null;
 if(!compatibleMode&&!graphicsUnavailable&&typeof fetch==='function'){
- import('https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.17.3/rapier.es.js')
+ import('./vendor/rapier-0.17.3.js')
  .then(async m=>{await m.init();rapier=m})
- .catch(()=>import('https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js').then(m=>{physics3D=m}).catch(()=>{}))
+ .catch(()=>import('./vendor/cannon-0.20.0.js').then(m=>{physics3D=m}).catch(()=>{}))
 }
 function clubThrow(bodies){
  const R=rapier,world=new R.World({x:0,y:-23,z:0});
@@ -1572,7 +1572,13 @@ try {
   });
 } catch(e){console.warn(e)}
 if(!sb){$('b3').disabled=$('b4').disabled=true;$('er').textContent='Online indisponível. Verifique a internet e recarregue.'}
-function onlineError(e){const m=e?.message||String(e);return /Failed to fetch|NetworkError|fetch failed/i.test(m)?'Sem conexão com o Supabase. Verifique sua internet e tente de novo.':m}
+function onlineError(e){
+ const m=e?.message||String(e);
+ if(/Failed to fetch|NetworkError|fetch failed/i.test(m))return 'Sem conexão com o Supabase. Verifique sua internet e tente de novo.';
+ if(e?.status===429||/rate.limit|too many requests|over_request_rate_limit/i.test(m))return 'Muitas tentativas. Aguarde um minuto.';
+ if(e?.code&&e.code!=='P0001'&&!e.bozoSafe)return 'Não foi possível concluir a operação online. Tente novamente.';
+ return m.slice(0,220);
+}
 let authPromise=null;
 async function authOnline(){
  if(authPromise)return authPromise;
@@ -1694,7 +1700,7 @@ async function refreshRoom(){
   if(!code||pollBusy)return;
   const token=epoch,c=code;pollBusy=true;
   try{
-    const {data,error}=await sb.from('rooms').select('*').eq('code',c).maybeSingle();
+    const {data,error}=await sb.from('rooms').select('code,host_id,players,game_state,status,created_at,revision,game_version,chat,chip_stake,chip_pot,chip_settled,chip_payouts,rematch_ready,seat_visuals').eq('code',c).maybeSingle();
     if(token!==epoch)return;
     if(error)throw error;
     if(!data){menu();$('er').textContent='Você não está mais nesta sala.';return}
@@ -1745,7 +1751,7 @@ async function onlineAction(action,arg=null){
 async function enterOnline(create){
   if(pending||graphicsUnavailable)return;
   const c=$('cd').value.trim().toUpperCase();
-  if(!create&&!/^[A-Z0-9]{4}$/.test(c)){ $('er').textContent='Digite o código de 4 caracteres.';return}
+  if(!create&&!/^(?:[A-Z0-9]{4}|[A-Z0-9]{8})$/.test(c)){ $('er').textContent='Digite o código da sala (4 ou 8 caracteres).';return}
   pending=true;controls();$('er').textContent=create?'Criando sala…':'Entrando na sala…';
   try{
     await authOnline();myName=nm();
@@ -1932,7 +1938,7 @@ function celebrate(label,duration=1800,party=false){const e=$('celebrate');e.tex
 function celebrateMark(k,pts){const label={fu:'Full',seg:'Seguida',qd:'Quadrada',gen:'General'}[k];celebrate((pts===80?'🏆 GENERAL DE BOCA':label)+' · '+pts+' pontos',pts===80?2500:1800,pts===80);const a=ac();if(a){const t=a.currentTime;[392,523,659].forEach((f,i)=>thump(t+i*.12,f,.06))}}
 document.querySelectorAll('#reactBar button').forEach(b=>b.onclick=()=>{if(code&&!pending)onlineAction('chat',b.textContent)});
 $('inviteLink').onclick=async()=>{const url=location.origin+'/?sala='+encodeURIComponent(code);try{if(navigator.share)await navigator.share({title:'Bozó 3D',url});else await navigator.clipboard.writeText(url);$('inviteLink').textContent='Convite compartilhado!'}catch(e){$('inviteLink').textContent='Código: '+code}};
-try{const invite=new URLSearchParams(location.search).get('sala');if(invite&&/^[A-Z0-9]{4}$/.test(invite))$('cd').value=invite}catch(e){}
+try{const invite=new URLSearchParams(location.search).get('sala');if(invite&&/^(?:[A-Z0-9]{4}|[A-Z0-9]{8})$/.test(invite))$('cd').value=invite}catch(e){}
 for(let i=0;i<5;i++)place(i);drawNB();ui();loadWallet();loadProfile();setInterval(paintWallet,1000);
 setInterval(()=>{if(document.visibilityState==='visible'&&profile)clubRPC('bozo_profile',{}).then(p=>{profile=p}).catch(()=>{})},90000);
 let lastShadowFrame=-100,lastFrame=performance.now(),lastRender=0,lastAdjust=0,slowFrames=0,fastFrames=0;

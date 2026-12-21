@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.17.3",
+    "@supabase/supabase-js": "2.120.1",
+    "cannon-es": "0.20.0",
+    "three": "0.128.0"
+  },
+  "name": "bozo-3d",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "audit:security": "npm audit --audit-level=high"
+  }
+}

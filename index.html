@@ -28,7 +28,7 @@ button{font:inherit}
 .card h2{margin:0}.card input,.card select{padding:11px;border-radius:12px;border:0;font-size:1rem;width:100%;box-sizing:border-box;text-align:center}
 .rw{display:flex;gap:8px}.rw select{width:64px}.rw .big{flex:1;padding:11px 8px;font-size:.9rem}
 .rw2{display:flex;gap:10px}#nms{display:flex;flex-direction:column;gap:6px}
-#er,#pl,#et{white-space:pre-line;font-size:.9rem}#cod{font-size:2.6rem;font-weight:800;letter-spacing:.2em}
+#er,#pl,#et{white-space:pre-line;font-size:.9rem}#cod{font-size:clamp(1.7rem,6vw,2.6rem);font-weight:800;letter-spacing:.12em;overflow-wrap:anywhere}
 small{opacity:.75;font-size:.72rem}
 #pop{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:5;flex-direction:column;gap:8px;text-align:center;font-weight:700}
 .og{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -217,7 +217,7 @@ body.mobile-ui #mn[data-mode="online"] #menuLocal,body.mobile-ui #mn[data-mode="
 body.mobile-ui #mn[data-mode="solo"] #menuLocal,body.mobile-ui #mn[data-mode="solo"] #menuOnline,
 body.mobile-ui #mn[data-mode="local"] #menuPlayer,body.mobile-ui #mn[data-mode="local"] #menuOnline{display:none}
 body.mobile-ui #lb,body.mobile-ui #en{width:min(100%,390px);padding:18px;gap:12px;border-radius:20px}
-body.mobile-ui #cod{font-size:3rem;line-height:1.1}
+body.mobile-ui #cod{font-size:clamp(1.6rem,7.5vw,2.6rem);line-height:1.1}
 body.mobile-ui #pl{line-height:1.6}
 body.mobile-ui #lb .big,body.mobile-ui #en .big{min-height:46px}
 body.mobile-ui .top{padding:6px max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left));gap:6px;align-items:flex-start;background:linear-gradient(#12251eef,#12251e00)}
@@ -385,12 +385,12 @@ body.mobile-ui #cb{left:auto;right:8px;bottom:auto;top:calc(75px + env(safe-area
 <button class="big" id="b1">Jogar sozinho</button><label for="botLevel">Dificuldade da máquina</label><select id="botLevel"><option value="easy">Fácil</option><option value="medium">Médio</option><option selected value="hard">Difícil</option><option value="expert">Especialista</option></select><button class="big sec" id="botMode">Jogar contra a máquina</button></div>
 <div class="menuSection" id="menuLocal"><h3>Jogar no mesmo aparelho</h3><div class="rw"><select id="np" aria-label="Quantidade de jogadores"><option>2</option><option>3</option><option>4</option></select><button class="big sec" id="b2">Iniciar partida local</button></div><div id="nms"></div></div></div>
 <div class="menuColumn"><div id="wallet"><div id="walletHead"><span>Saldo de fichas</span><b id="balance">—</b></div><button class="big" id="claim" disabled>Resgatar 5.000 fichas</button><div id="claimStatus" role="status" aria-live="polite">Consultando saldo…</div><small>Fichas fictícias, sem valor em dinheiro.</small></div><div class="menuSection" id="menuOnline"><h3>Sala online</h3><label id="stakeRow" for="stake"><span>Fichas por jogador<br><small>0 = grátis · até 100.000</small></span><input id="stake" type="number" inputmode="numeric" min="0" max="100000" step="1" required value="100"></label><label class="roomPrivacy"><input id="publicRoom" type="checkbox"> Sala pública (entrada e espectadores)</label><button class="big" id="b3">Criar sala online</button>
-<label for="cd">Entrar com o código da sala · 4 caracteres</label><div class="rw"><input id="cd" aria-label="Código da sala" placeholder="Código da sala" maxlength="4" autocapitalize="characters"><button class="big sec" id="b4">Entrar</button></div></div></div></div>
+<label for="cd">Entrar com o código da sala</label><div class="rw"><input id="cd" aria-label="Código da sala" placeholder="Código da sala" maxlength="8" autocapitalize="characters"><button class="big sec" id="b4">Entrar</button></div></div></div></div>
 <button id="avatarOpen" class="big sec">Personalizar personagem</button><div id="compatNotice" role="status">Modo leve 2D ativado. Você pode jogar normalmente, inclusive nas mesmas salas online que jogadores em 3D.</div><details class="settings"><summary>Configurações gráficas</summary><label class="graphicsChoice" for="graphicsMode">Gráficos <select id="graphicsMode"><option value="auto">Automático (3D ou 2D)</option><option value="light">Modo leve 2D</option></select></label><label style="color:#edd5a6;font-size:.85rem">Qualidade 3D <select id="quality3" style="width:auto;padding:6px"><option>Automática</option><option>Econômica</option><option>Alta</option><option>Ultra</option></select></label><p style="font-size:.73rem;color:#dfccab;line-height:1.45">Créditos 3D · Rosto adaptado de <a style="color:inherit" href="https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/LeePerrySmith" target="_blank" rel="noopener">Infinite, 3D Head Scan de Lee Perry-Smith</a> (<a style="color:inherit" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>). Geometria, proporções, texturas e olhos modificados. Mãos adaptadas de MakeHuman. Materiais e ambiente de Poly Haven (CC0).</p></details><div id="er"  role="status"></div><small class="menuFoot">Dados sorteados aleatoriamente • Partidas online validadas pelo servidor</small></div>
 <div class="card" id="lb" style="display:none"><div>Código da sala</div><div id="cod"></div><button class="big sec" id="cp">Copiar código</button><button class="big sec" id="inviteLink">Compartilhar convite</button><div id="pl"></div><div id="lobbyStake"></div><button class="big" id="st">Começar</button><button class="big sec" id="bk">Voltar</button><small>Envie o código para até 3 amigos (máx. 4 jogadores). Cada um abre o jogo, digita o código em "Entrar". Use o mesmo código para voltar à sala neste navegador, se necessário.</small></div>
 <div class="card" id="en" style="display:none"><h2 id="et"></h2><div id="payout"></div><div id="rematchStatus" role="status" aria-live="polite"></div><div id="rematchError" role="alert"></div><button class="big" id="again">Jogar de novo</button><button class="big sec" id="endExit">Sair</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js" integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
-<script src="./bozo-3d.js?v=studio32"></script>
+<script src="./vendor/supabase-2.120.1.js" integrity="BUILD_supabase-2.120.1.js"></script>
+<script src="./vendor/three-0.128.0.js" integrity="BUILD_three-0.128.0.js"></script>
+<script src="./bozo-3d.js?v=security33"></script>
 </body>
 </html>
