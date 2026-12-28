@@ -536,6 +536,10 @@ body #ov:has(#lobbyHome:not([style*="display: none"])){padding:0;align-items:fle
 
 </style><style>
 #compatGame .compatBoard{border-radius:clamp(36px,8vw,100px);border-color:var(--game-rail,#523222);background:radial-gradient(ellipse at 50% 30%,#ffffff15,#0005),var(--game-felt,#18452e);box-shadow:inset 0 0 0 2px var(--game-trim,#c2a266),inset 0 0 35px #0007,0 15px 46px #0006;padding:20px}
+#lobbyHome #visit{min-height:40px;padding:8px 12px;border-radius:14px;font-size:13px;color:var(--gold);border:1px solid currentColor}
+#lobbyHome .rowTitle{flex-wrap:wrap;gap:5px}
+#om{max-height:calc(100dvh - 80px);overflow:auto}
+#lightToggle[hidden]{display:none}
 </style></head>
 <body>
 <div id="v"></div><div id="mobileGraphicsError" role="alert"><div class="card"><h2>O 3D não pôde iniciar</h2><div>Seu smartphone precisa de suporte a WebGL. Abra o jogo em um navegador atualizado, feche outras abas e tente novamente.</div><div id="mobileErrorRoom"></div><button class="big" id="retry3D">Tentar novamente</button></div></div>
@@ -543,7 +547,7 @@ body #ov:has(#lobbyHome:not([style*="display: none"])){padding:0;align-items:fle
 <div id="scoreHud"><span>Pontos <b id="hudPts">0</b></span></div>
 <div class="top"><div id="chips"></div><button class="big" id="opt">☰ Menu</button></div>
 <div class="card" id="pop"></div>
-<div class="card" id="om"><button class="big sec" id="statsToggle">Mostrar desempenho</button><button class="big sec" id="rl">📖 Regras</button><button class="big sec" id="sn">🔊 Som: ligado</button><button class="big sec" id="qt">🏠 Sair para o menu</button><button class="big" id="cl">Continuar jogando</button></div>
+<div class="card" id="om"><button class="big sec" id="lightToggle" hidden>Luz HDR</button><button class="big sec" id="statsToggle">Mostrar desempenho</button><button class="big sec" id="rl">📖 Regras</button><button class="big sec" id="sn">🔊 Som: ligado</button><button class="big sec" id="qt">🏠 Sair para o menu</button><button class="big" id="cl">Continuar jogando</button></div>
 <div id="fan"><div id="fcs"></div><button class="big" id="fx">Fechar</button></div>
 <output id="meter" hidden></output><div class="bot"><progress hidden id="power" aria-label="Força do lançamento" max="1" value="0"></progress><div id="belowResult" role="status"></div><div id="hint"></div><div id="touchDice"></div><div class="rw2"><button class="big" id="roll" title="Segure para ajustar a força do lançamento">Jogar</button><button class="big sec" id="stop" style="display:none">Marcar</button><button class="big sec" id="below" aria-pressed="false">Cantar em baixo</button></div></div>
 <button class="big sec" id="cb" aria-label="Abrir chat">💬 Chat<span id="bd"></span></button>
@@ -552,31 +556,14 @@ body #ov:has(#lobbyHome:not([style*="display: none"])){padding:0;align-items:fle
 <div id="celebrate" role="status"></div><div id="watchHud">👁 Espectador <button id="watchExit" class="clubBtn">Sair</button></div>
 <div id="clubOverlay"><div class="card" id="clubCard" role="dialog" aria-label="Clube Bozó"><div class="clubHeader"><h2>Clube Bozó</h2><button class="clubBtn" id="clubRefresh">Atualizar</button><button class="clubBtn" id="clubClose">Fechar</button></div>
 <div id="clubTabs"><button data-club="profile">Perfil</button><button data-club="cup">Copa e missões</button><button data-club="ranking">Ranking</button><button data-club="rooms">Salas públicas</button><button data-club="friends">Amigos</button><button data-club="shop">Loja</button></div><div id="clubStatus" role="status"></div><div id="clubContent"></div></div></div>
-<dialog id="customize"><h2>Seu personagem</h2><div class="studio"><canvas id="portrait"></canvas><div id="features"></div></div><button class="big" id="avatarDone">Concluir</button></dialog><div id="ov"><main id="lobbyHome" class="home" data-mode="online" data-page="access" data-palette="jade">
+<dialog id="customize"><h2>Seu personagem</h2><div class="studio"><canvas id="portrait"></canvas><div id="features"></div></div><button class="big" id="avatarDone">Concluir</button></dialog><div id="ov"><main id="lobbyHome" class="home" data-mode="online" data-page="play" data-palette="jade">
 <header class="mast"><div class="brand"><span aria-hidden="true">⚄</span> Bozó <b>3D</b></div><nav><button id="themeBtn" title="Alternar entre Esmeralda e Rubi" aria-label="Alternar tema"> <span>Esmeralda</span></button><button id="rl2">Regras</button><button id="clubOpen">Clube</button></nav></header>
-<section id="entry">
-<div class="art"><div class="seal" aria-hidden="true"><i></i><div class="die first"><b></b><b></b><b></b></div><div class="die second"><b></b><b></b><b></b></div><div class="die third"><b></b><b></b><b></b></div><span>✦</span><span>✦</span></div>
-<div class="headline"><div class="kicker">CLUBE DE DADOS</div><h1>Bozó <em>3D</em></h1><p>Cinco dados. Três chances. Sua vez.</p></div></div>
-<div class="accessCard">
-<div class="kicker" id="authKicker">ACESSO AO CLUBE</div><h2 id="authHeading">Entre na sua conta</h2>
-<p class="muted" id="authInfo">Salve seu histórico online e acompanhe suas vitórias.</p>
-<div id="social" hidden><button id="googleAuth" hidden>Entrar com Google</button><button id="appleAuth" hidden>Entrar com Apple</button></div>
-<form id="accountForm" method="post">
-<label>E-mail<input type="email" id="loginEmail" spellcheck="false" autocapitalize="none" autocomplete="username" maxlength="254" required placeholder="Gmail, iCloud ou outro e-mail"></label>
-<label>Senha<span class="pass"><input id="loginPassword" spellcheck="false" autocapitalize="none" type="password" required autocomplete="current-password" placeholder="Sua senha" maxlength="128"><button type="button" id="reveal">Mostrar</button></span></label>
-<button class="cta" id="authSubmit" disabled>Entrar</button>
-</form>
-<p id="authMsg" role="status"></p>
-<button id="swapAuth">Criar uma conta</button>
-<div class="or">ou</div>
-<button id="guest" disabled>Jogar como convidado <span>→</span></button><p class="muted note">Sem histórico de partidas ou ranking.</p>
-</div></section>
 <section id="hall">
 <section class="identity">
-<div class="rowTitle"><span id="accountKind" class="kicker">CONVIDADO</span><button id="leaveAccount">Entrar</button></div>
+<div class="rowTitle"><span id="accountKind" class="kicker">VISITANTE</span><button type="button" id="visit">Jogar como visitante</button></div>
 <p id="identityInfo" class="muted"></p>
 <div class="persona"><div id="portraitFrame"><canvas id="faceTile" width="240" height="240" aria-label="Prévia do personagem"></canvas><span id="faceFallback">⚄</span></div>
-<div><label for="nm">Nome na mesa</label><input id="nm" placeholder="Apelido público" maxlength="12" autocomplete="off"><button id="avatarOpen">Editar personagem <span>↗︎</span></button></div></div>
+<div><label for="nm">Nome de usuário</label><input id="nm" placeholder="Seu apelido (opcional)" maxlength="12" autocomplete="off"><button id="avatarOpen">Editar personagem <span>↗︎</span></button></div></div>
 <div id="wallet"><div id="walletHead"><span>Saldo de fichas</span><b id="balance">—</b></div><button class="big" id="claim" disabled>Resgatar 5.000 fichas</button><div id="claimStatus" role="status" aria-live="polite">Consultando saldo…</div><small>Fichas fictícias, sem valor em dinheiro.</small></div>
 </section>
 <section class="playcard"><h2>Escolha sua partida</h2>
@@ -588,13 +575,13 @@ body #ov:has(#lobbyHome:not([style*="display: none"])){padding:0;align-items:fle
 <label class="graphicsChoice">Ambiente individual e local <select id="localScene"><option value="club">Clube clássico</option><option value="bar">Boteco brasileiro</option><option value="gold">Cassino de luxo</option><option value="farm">Fazenda</option><option value="city">Cobertura moderna</option></select></label>
 <div id="er" role="status"></div>
 </section></section>
-<footer><span id="signature">BOZÓ &nbsp; / &nbsp; CLUBE DE DADOS</span><div id="compatNotice" role="status">Modo leve 2D ativado. Você pode jogar normalmente, inclusive nas mesmas salas online que jogadores em 3D.</div><details class="settings"><summary>Configurações gráficas</summary><label class="graphicsChoice" for="graphicsMode">Gráficos <select id="graphicsMode"><option value="auto">Automático (3D ou 2D)</option><option value="light">Modo leve 2D</option></select></label><label style="color:#edd5a6;font-size:.85rem">Qualidade 3D <select id="quality3" style="width:auto;padding:6px"><option>Automática</option><option>Econômica</option><option>Alta</option><option>Ultra</option></select></label><p style="font-size:.73rem;color:#dfccab;line-height:1.45">Créditos 3D · Rosto adaptado de <a style="color:inherit" href="https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/LeePerrySmith" target="_blank" rel="noopener">Infinite, 3D Head Scan de Lee Perry-Smith</a> (<a style="color:inherit" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>). Geometria, proporções, texturas e olhos modificados. Mãos adaptadas de MakeHuman. Materiais e ambiente de Poly Haven (CC0).</p></details></footer>
+<footer><span id="signature">BOZÓ &nbsp; / &nbsp; CLUBE DE DADOS</span><div id="compatNotice" role="status">Modo leve 2D ativado. Você pode jogar normalmente, inclusive nas mesmas salas online que jogadores em 3D.</div><details class="settings"><summary>Configurações gráficas</summary><label class="graphicsChoice">Iluminação <select id="lighting" disabled><option value="studio">Estúdio</option><option value="classic">Original</option></select></label><label class="graphicsChoice" for="graphicsMode">Gráficos <select id="graphicsMode"><option value="auto">Automático (3D ou 2D)</option><option value="light">Modo leve 2D</option></select></label><label style="color:#edd5a6;font-size:.85rem">Qualidade 3D <select id="quality3" style="width:auto;padding:6px"><option>Automática</option><option>Econômica</option><option>Alta</option><option>Ultra</option></select></label><p style="font-size:.73rem;color:#dfccab;line-height:1.45">Créditos 3D · Rosto adaptado de <a style="color:inherit" href="https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/LeePerrySmith" target="_blank" rel="noopener">Infinite, 3D Head Scan de Lee Perry-Smith</a> (<a style="color:inherit" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>). Geometria, proporções, texturas e olhos modificados. Mãos adaptadas de MakeHuman. Materiais e ambiente de Poly Haven (CC0).</p></details></footer>
 </main>
 <div class="card" id="lb" style="display:none"><div>Código da sala</div><div id="cod"></div><button class="big sec" id="cp">Copiar código</button><button class="big sec" id="inviteLink">Compartilhar convite</button><div id="pl"></div><label>Ambiente da sala <select id="roomScene"><option value="club">Clube clássico</option><option value="bar">Boteco brasileiro</option><option value="gold">Cassino de luxo</option><option value="farm">Fazenda</option><option value="city">Cobertura moderna</option></select></label><div id="lobbyStake"></div><button class="big" id="st">Começar</button><button class="big sec" id="bk">Voltar</button><small>Envie o código para até 3 amigos (máx. 4 jogadores). Cada um abre o jogo, digita o código em "Entrar". Use o mesmo código para voltar à sala neste navegador, se necessário.</small></div>
 <div class="card" id="en" style="display:none"><h2 id="et"></h2><div id="payout"></div><div id="rematchStatus" role="status" aria-live="polite"></div><div id="rematchError" role="alert"></div><button class="big" id="again">Jogar de novo</button><button class="big sec" id="endExit">Sair</button></div></div>
 <script src="./vendor/supabase-2.120.1.js" integrity="BUILD_supabase-2.120.1.js"></script>
 <script src="./vendor/three-0.128.0.js" integrity="BUILD_three-0.128.0.js"></script>
-<script src="./bozo-3d.js?v=mesa43" integrity="BUILD_bozo-3d.js"></script>
+<script src="./bozo-3d.js?v=studio44" integrity="BUILD_bozo-3d.js"></script>
 </body>
 </html>
 

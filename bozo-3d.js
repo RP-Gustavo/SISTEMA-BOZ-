@@ -107,7 +107,7 @@ function woodTexture(){const c=canvas(1024,512),g=c.getContext('2d'),r=prng(9827
   for(let y=0;y<512;y++){const n=(Math.sin(y*.17)+Math.sin(y*.613)*.45+Math.sin(y*.039)*.7)*11;g.fillStyle='rgb('+Math.round(105+n)+','+Math.round(54+n*.7)+','+Math.round(30+n*.5)+')';g.fillRect(0,y,1024,1)}
   for(let i=0;i<1100;i++){const y=r()*512,x=r()*1024,l=50+r()*380,a=(r()-.5)*8;g.strokeStyle=r()>.48?'rgba(26,12,7,.16)':'rgba(230,156,98,.13)';g.lineWidth=.5+r()*1.7;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+l*.25,y+a,x+l*.65,y-a,x+l,y+a*.2);g.stroke()}
   return c}
-const wood=woodTexture(),wmap=tex(wood,2,1),woodMat=new T.MeshStandardMaterial({map:wmap,roughness:.31,metalness:.04,envMapIntensity:.55});
+const wood=woodTexture(),wmap=tex(wood,2,1),woodMat=new T.MeshPhysicalMaterial({map:wmap,roughness:.31,metalness:.04,envMapIntensity:.55});
 const floorCanvas=canvas(1024,1024),fg=floorCanvas.getContext('2d'),floorRand=prng(67142);
 fg.fillStyle='#251e18';fg.fillRect(0,0,1024,1024);
 for(let row=0;row<8;row++){const y=row*128,shift=(row%2)*256;
@@ -379,7 +379,7 @@ function dirtyClub(){frameDirty=true;shadowDirty=true}
 async function loadClub(){
  const tasks=[loadGrips(),
  clubMesh('ivory').then(g=>{
- const materials=[new T.MeshStandardMaterial({color:0xfff1d9,roughness:.253,envMapIntensity:.39}),new T.MeshStandardMaterial({color:0x050709,roughness:.43,envMapIntensity:.09})];
+ const materials=[new T.MeshPhysicalMaterial({color:0xfff1d9,roughness:.253,envMapIntensity:.39}),new T.MeshStandardMaterial({color:0x050709,roughness:.43,envMapIntensity:.09})];
  salon.resin=materials[0];for(const d of DM){d.geometry=g;d.scale.setScalar(SZ/1.22);d.material=materials}
  DG.dispose();for(const m of DMAT){m.map.dispose();m.bumpMap.dispose();m.dispose()}
  if(profile)applyCosmetics(profile)
@@ -1869,7 +1869,7 @@ function ui(){
   frameDirty=true;paintBelow();updateDecor(performance.now());paintCompat();
   if(!G){clearBot();$('roll').style.display='none';$('scoreHud').className='';$('roll').disabled=true;$('stop').style.display='none';$('hint').textContent='';$('pop').style.display='none';$('chips').innerHTML='';$('opt').style.display='none';return}
   $('roll').style.display='';const p=G.players[G.turn];$('scoreHud').className='hud-active';$('hudPts').textContent=tot(G.players[V]||p);$('chips').innerHTML='';$('opt').style.display='block';
-  G.players.forEach((q,i)=>{const b=document.createElement('button');b.textContent=(q.id===myId&&profile?profile.avatar+' ':'')+q.name+' · '+tot(q);b.className=(i===G.turn?'a ':'')+(i===V?'v':'');b.onclick=()=>{V=i;ui()};$('chips').appendChild(b)});
+  G.players.forEach((q,i)=>{const b=document.createElement('button');b.textContent=(q.id===myId&&profile?.avatar?profile.avatar+' ':'')+q.name+' · '+tot(q);b.className=(i===G.turn?'a ':'')+(i===V?'v':'');b.onclick=()=>{V=i;ui()};$('chips').appendChild(b)});
   $('roll').textContent=(isBelowArmed()?'Jogar em baixo':'Jogar')+'  '+'⚄'.repeat(Math.max(0,3-G.rolls));
   $('roll').setAttribute('aria-label','Jogar · '+(3-G.rolls)+' tentativas restantes');
   $('roll').disabled=busy||!!writing||pending||G.over||!mine()||G.rolls>=3||(G.rolls>0&&G.held.every(x=>x));
@@ -1891,39 +1891,27 @@ function showEnd(){
 }
 function menu(){cancelCharge();pendingThrow=null;slide=[];closeVoice();setScene('club');resetLanding();styles={};closeClub();endPuff();belowArmed=false;clearBot();clearWrite();$('om').style.display='none';$('fan').style.display='none';unsub.forEach(f=>f());unsub=[];chatCode='';$('cb').style.display=$('chat').style.display='none';G=null;V=0;busy=false;R_=null;RIG.visible=false;CUP_HANDS.forEach(h=>{h.elbow.visible=false;h.arm.forEach(m=>m.visible=false)});pm=null;buildBooks();drawNB();
   $('en').style.display=$('lb').style.display='none';$('lobbyHome').style.display='flex';$('ov').style.display='flex';ui();loadWallet()}
-const nm=()=>($('nm').value.includes('@')?'Jogador':$('nm').value.trim()||'Jogador').slice(0,12);
+const nm=()=>($('nm').value.includes('@')?'Visitante':$('nm').value.trim()||'Visitante').slice(0,12);
 $('b1').onclick=()=>{myName=nm();newGame([{id:myId,name:myName,S:{},B:{}}],'solo')};
 $('botMode').onclick=()=>{myName=nm();newGame([{id:myId,name:myName,S:{},B:{}},{id:'bozo-cpu',name:'Máquina',cpu:true,S:{},B:{}}],'bot')};
 function buildNames(){const n=+$('np').value;$('nms').innerHTML='';for(let i=0;i<n;i++){const x=document.createElement('input');x.className='pn';if(!i)x.value=$('nm').value;x.maxLength=12;x.placeholder='Nome do jogador '+(i+1);$('nms').appendChild(x)}}
 $('np').onchange=buildNames;buildNames();
-$('b2').onclick=()=>{const a=[...document.querySelectorAll('.pn')].map((x,i)=>({id:'p'+i,name:x.value.trim()||'Jogador '+(i+1),S:{},B:{}}));newGame(a,'local')};
+$('b2').onclick=()=>{const a=[...document.querySelectorAll('.pn')].map((x,i)=>({id:'p'+i,name:x.value.trim()||(i?'Jogador '+(i+1):'Visitante'),S:{},B:{}}));newGame(a,'local')};
 $('bk').onclick=menu;
 // ---------- online: Supabase, com estado e regras validados no banco ----------
 const SUPABASE_URL='https://ppemzehuweaafscpiqmm.supabase.co';
 const SUPABASE_KEY='sb_publishable_UgJMpmsSjSNgnBggfKPIvg_AuJu5zy8';
 let sb=null,code='',isHost=false,roomRev=-1,gameVersion=-1,appliedVersion=-1,
     deferred=null,channel=null,pollTimer=null,pollBusy=false,pending=false,epoch=0,chatLast=null;
-// Accounts use a separate, tab-scoped store. Never copy a previous shared login.
-let accountKey='',oldLogin=false;
-function clearAccountStore(store,key){
- if(!key)return;
- for(const suffix of ['','-code-verifier','-user'])store.removeItem(key+suffix);
-}
+// Reuse only the guest storage used by earlier versions. A nickname never identifies a wallet.
 try{
- oldLogin=localStorage.getItem('bozo-account-v1')!==null;
- clearAccountStore(localStorage,'bozo-account-v1');
-}catch{}
-try {
-  const tab=sessionStorage.getItem('bozo-tab');
-  accountKey='bozo-account-'+(tab&&/^[a-f0-9-]{36}$/.test(tab)?tab:crypto.randomUUID());
-  sessionStorage.setItem('bozo-tab',accountKey.slice('bozo-account-'.length));
-  if(window.supabase) sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-    auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:'pkce',storageKey:accountKey}
-  });
-} catch{sb=null}
+ if(window.supabase)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+  auth:{storage:localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
+ });
+}catch{sb=null}
 if(!sb){$('b3').disabled=$('b4').disabled=true;$('er').textContent='Online indisponível. Verifique a internet e recarregue.'}
 function onlineError(e){
- if(e?.code==='28000')return 'Sessão encerrada. Entre novamente.';
+ if(e?.code==='28000')return 'Sessão encerrada. Recarregue a página.';
  const m=e?.message||String(e);
  if(/Failed to fetch|NetworkError|fetch failed/i.test(m))return 'Sem conexão com o Supabase. Verifique sua internet e tente de novo.';
  if(e?.status===429||/rate.limit|too many requests|over_request_rate_limit/i.test(m))return 'Muitas tentativas. Aguarde um minuto.';
@@ -1986,19 +1974,9 @@ const bozoMonitor=(()=>{
  };
 })();
 
-// Keep anonymous players separate from verified accounts, including on shared devices.
-let memberId='',accessBusy=false,registering=false,accessReady=false;
-const accounts=sb;
-let guestClient=null;
 const home=$('lobbyHome');
-const member=u=>!!u?.id&&u.is_anonymous===false&&!!u.email_confirmed_at;
-function clearEntry(){
- $('loginEmail').value='';$('loginPassword').value='';$('loginPassword').type='password';$('reveal').textContent='Mostrar';
-}
-window.addEventListener('pagehide',clearEntry);
+const memberId='';
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){$('loginPassword').type='password';$('reveal').textContent='Mostrar'}});
-const authNotice=text=>{$('authMsg').textContent=text};
 function setTheme(ruby){
  home.dataset.palette=ruby?'ruby':'jade';
  $('themeBtn').querySelector('span').textContent=ruby?'Rubi':'Esmeralda';
@@ -2006,132 +1984,22 @@ function setTheme(ruby){
 }
 try{setTheme(localStorage.getItem('bozo-color')==='ruby')}catch{}
 $('themeBtn').onclick=()=>{setTheme(home.dataset.palette!=='ruby');try{localStorage.setItem('bozo-color',home.dataset.palette)}catch{}};
-function lockAccess(b){
- accessBusy=b;
- for(const id of ['authSubmit','swapAuth','googleAuth','appleAuth','guest','leaveAccount'])$(id).disabled=b;
+function updateNickname(){
+ const field=$('nm'),name=field.value.trim(),valid=name&&!name.includes('@');
+ $('accountKind').textContent=valid?'SEU JOGADOR':'VISITANTE';
+ $('identityInfo').textContent=name.includes('@')?'Use um apelido sem e-mail.':valid?'Este nome aparece na mesa.':'Sem apelido, você joga como Visitante.';
+ const first=$('nms').firstElementChild;if(first)first.value=valid?field.value:'';
 }
-function changeForm(signup){
- registering=signup;authNotice('');
- $('authHeading').textContent=signup?'Crie sua conta':'Entre na sua conta';
- $('authInfo').textContent=signup?'Use uma senha exclusiva de pelo menos 15 caracteres. Confirme o e-mail para jogar com histórico.':'Salve seu histórico online e acompanhe suas vitórias.';
- $('authSubmit').textContent=signup?'Criar conta':'Entrar';
- $('swapAuth').textContent=signup?'Já tenho uma conta':'Criar uma conta';
- const field=$('loginPassword');field.value='';field.type='password';field.minLength=signup?15:1;
- field.autocomplete=signup?'new-password':'current-password';$('reveal').textContent='Mostrar';
-}
-$('swapAuth').onclick=()=>changeForm(!registering);
-$('reveal').onclick=()=>{const f=$('loginPassword');f.type=f.type==='password'?'text':'password';$('reveal').textContent=f.type==='password'?'Mostrar':'Ocultar'};
-function showHall(user){
- memberId=member(user)?user.id:'';
- sb=memberId?accounts:guestClient;
- profile=null;clubData=null;clubTab='profile';walletState=null;walletError='';walletRequest++;paintWallet();
- $('clubContent').replaceChildren();
- $('leaveAccount').disabled=false;
- if(user)myId=user.id;
- home.dataset.page='play';$('ov').scrollTop=0;
- $('accountKind').textContent=memberId?'CONTA VERIFICADA':'CONVIDADO';
- $('identityInfo').textContent=memberId?'Histórico online salvo no Clube.':'Partidas sem histórico ou ranking.';
- $('leaveAccount').textContent=memberId?'Sair da conta':'Entrar';
- $('accountForm').reset();clearEntry();changeForm(false);
- $('nm').value='';$('nm').oninput();look='1311011';best=0;
- try{const saved=localStorage.getItem('bozo-look:'+(memberId||'guest'));if(validLook(saved))look=saved;if(memberId)best=Number(localStorage.getItem('bozo3d-best:'+memberId))||0}catch{}
- try{salon.preview?.()}catch{}
- loadWallet();loadProfile();
-}
-$('guest').onclick=async()=>{
- if(accessBusy)return;lockAccess(true);
- try{const session=accounts?(await accounts.auth.getSession()).data.session:null;
- if(session&&!session.user.is_anonymous){authNotice('Há uma conta conectada. Recarregue e saia da conta antes de jogar como convidado.');return}
- if(!guestClient&&accounts)guestClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
- showHall(null);
- }catch{authNotice('Não foi possível verificar sua sessão. Recarregue para tentar novamente.')}finally{lockAccess(false)}
+$('nm').oninput=updateNickname;
+$('visit').onclick=()=>{
+ $('nm').value='';updateNickname();
+ $('identityInfo').textContent='Você entrou como Visitante. Escolha a partida.';
+ document.querySelector('.tabs [aria-pressed=true]')?.focus();
 };
-$('leaveAccount').onclick=async()=>{
- if(accessBusy||pending)return;
- if(!memberId){sb=accounts;profile=null;clubData=null;clearEntry();home.dataset.page='access';$('ov').scrollTop=0;changeForm(false);return}
- lockAccess(true);
- // Hide private information immediately even if the server is unavailable.
- document.body.style.visibility='hidden';
- let timer;
- try{
-  const {error}=await Promise.race([accounts.auth.signOut({scope:'local'}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error()),6500)})]);
-  if(error)throw error;
- }catch{try{sessionStorage.setItem('bozo-offline-exit','1')}catch{}}
- finally{
-  clearTimeout(timer);
-  try{clearAccountStore(sessionStorage,accountKey);sessionStorage.removeItem('bozo-tab')}catch{}
-  location.replace(location.pathname)
- }
-};
-const returnURL='https://sistema-boz.vercel.app/';
-$('accountForm').onsubmit=async ev=>{
- ev.preventDefault();if(accessBusy)return;
- if(!accounts){authNotice('Acesso online indisponível. Tente jogar como convidado.');return}
- lockAccess(true);authNotice('Aguarde…');
- const email=$('loginEmail').value.trim(),password=$('loginPassword').value;
- $('loginPassword').type='password';$('loginPassword').value='';$('reveal').textContent='Mostrar';
- try{
-  const {data,error}=registering?await accounts.auth.signUp({email,password,options:{emailRedirectTo:returnURL}}):await accounts.auth.signInWithPassword({email,password});
-  if(error)throw error;
-  if(data.session&&member(data.user)){showHall(data.user);return}
-  changeForm(false);authNotice('Verifique seu e-mail para confirmar o cadastro. Depois, entre aqui com a senha.');
- }catch(e){
-  if(e.status===429)authNotice('Muitas tentativas. Aguarde antes de tentar de novo.');
-  else if(registering&&e.code==='user_already_exists'){changeForm(false);authNotice('Verifique seu e-mail para confirmar o cadastro. Depois, entre aqui com a senha.')}
-  else authNotice(registering?'Cadastro não concluído. Confira os dados e tente novamente.':'Confira o e-mail, a senha e a confirmação do cadastro.');
- }finally{lockAccess(false)}
-};
-async function providers(){
- if(!sb)return;
- try{
- const res=await fetch(SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:SUPABASE_KEY},credentials:'omit'});
- if(!res.ok)return;
- const {external}=await res.json();
- for(const provider of ['google','apple'])if(external?.[provider]===true){
-  const btn=$(provider+'Auth');btn.hidden=false;$('social').hidden=false;
-  btn.onclick=async()=>{if(accessBusy)return;lockAccess(true);
-   try{const {error}=await sb.auth.signInWithOAuth({provider,options:{redirectTo:returnURL}});if(error)throw error}
-   catch{lockAccess(false);authNotice('Acesso indisponível. Tente entrar com e-mail.')}
-  }
- }
- }catch{}
+function startHall(){
+ try{const saved=localStorage.getItem('bozo-look:guest');if(validLook(saved))look=saved}catch{}
+ updateNickname();loadWallet();loadProfile()
 }
-async function startAccess(){
- lockAccess(true);providers();
- try{
-  if(!sb){authNotice('Permita o armazenamento da aba para entrar.');return}
-  if(oldLogin)authNotice('Por segurança, entre de novo. A sessão agora fica nesta aba.');
-  if(sessionStorage.getItem('bozo-offline-exit')){
-   sessionStorage.removeItem('bozo-offline-exit');
-   authNotice('Você saiu desta aba. A conexão falhou e não foi possível confirmar o encerramento no servidor.');
-  }
-  const params=new URLSearchParams(location.search);
-  const ticket=params.get('code');
-  if(ticket||params.has('error')||location.hash.includes('access_token=')){
-   history.replaceState(null,'',location.pathname);
-   if(ticket){const {error}=await sb.auth.exchangeCodeForSession(ticket);if(error)authNotice('Entre com seu e-mail e senha para continuar.')}
-   else authNotice('Entre com seu e-mail e senha para continuar.');
-  }
-  const {data:{session}}=await sb.auth.getSession();
-  if(session&&!session.user.is_anonymous){
-   const {data:{user},error}=await sb.auth.getUser();
-   if(!error&&member(user))showHall(user);
-   else if(error?.status===401||error?.status===403||(!error&&!member(user))){
-    clearAccountStore(sessionStorage,accountKey);
-    authNotice('Sessão encerrada. Entre novamente.');
-   }else authNotice('Não foi possível confirmar a sessão. Verifique a conexão.');
-  }
-  sb.auth.onAuthStateChange((event,session)=>{
-   if(!accessReady||accessBusy)return;
-   if(event==='SIGNED_OUT'&&memberId){document.body.style.visibility='hidden';location.replace(location.pathname);return}
-   if(home.dataset.page!=='play'){if(event==='SIGNED_IN'&&member(session?.user))location.reload();return}
-   if((memberId&&session?.user.id!==memberId)||(!memberId&&member(session?.user)))location.reload();
-  });
- }catch{authNotice('Acesso online indisponível. Tente novamente.')}
- finally{accessReady=true;lockAccess(false)}
-}
-$('nm').oninput=()=>{const first=$('nms').firstElementChild;if(first)first.value=$('nm').value};
-
 let authPromise=null;
 async function authOnline(){
  if(authPromise)return authPromise;
@@ -2143,10 +2011,9 @@ async function identifyOnline(){
   const {data,error}=await sb.auth.getSession();if(error)throw error;
   let session=data.session;
   if(home.dataset.page!=='play')throw Error('Escolha uma forma de acesso.');
-  if(memberId&&(!session||session.user.id!==memberId||!member(session.user)))throw Error('Sessão expirada. Entre novamente.');
-  if(!memberId&&session&&!session.user.is_anonymous)throw Error('A conta mudou. Recarregue o jogo.');
-  if(!session){if(sb===accounts)throw Error('Escolha o modo convidado.');const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
-  if(!session?.user?.id)throw Error('Não foi possível identificar o jogador.');
+  if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+  if(!session?.user?.id||session.user.is_anonymous!==true)throw Error('Sessão de visitante indisponível. Recarregue o jogo.');
+  if(G&&['bot','solo'].includes(G.mode)&&G.players[0]?.id===myId)G.players[0].id=session.user.id;
   myId=session.user.id;
 }
 async function rpc(name,args){const began=performance.now();let result;
@@ -2274,7 +2141,7 @@ function showOnlineError(message){
   $('er').textContent=message;
 }
 function controls(){
-  $('leaveAccount').disabled=$('b1').disabled=$('b2').disabled=$('botMode').disabled=pending;
+  $('visit').disabled=$('nm').disabled=$('b1').disabled=$('b2').disabled=$('botMode').disabled=pending;
   $('b3').disabled=$('b4').disabled=pending||!sb;
   $('ms').disabled=pending;
   if(code)renderLobby();
@@ -2493,7 +2360,7 @@ function renderClub(){
  if(!profile||!clubData){body.append(elNode('p','Conecte-se para acessar o clube.'));return}
  if(clubTab==='cup'){showCup(body);return}
  if(clubTab==='profile'){
-  if(!memberId){body.append(elNode('h2','Convidado'),elNode('p','Entre em uma conta para salvar partidas online, acompanhar estatísticas e participar do ranking.'));return}
+  if(!memberId){body.append(elNode('h2',nm()),elNode('p','Seu apelido aparece na mesa. As fichas de visitante ficam vinculadas a este navegador. Partidas de visitante não entram no ranking.'));return}
   const p=profile;body.append(elNode('h2',p.avatar+' '+p.name),elNode('p',tiers(p.xp)+' · Nível '+(1+Math.floor(p.xp/100))+' · '+p.xp+' XP'));
   const stats=elNode('div',undefined,'clubStats');
   for(const [n,l] of [[p.matches,'Partidas'],[p.wins,'Vitórias'],[p.matches?Math.round(100*p.wins/p.matches)+'%':'—','Aproveitamento'],[p.best,'Recorde'],[p.general,'Generais de boca'],[p.streak,'Vitórias seguidas']]){
@@ -2546,9 +2413,9 @@ function celebrateMark(k,pts){const label={fu:'Full',seg:'Seguida',qd:'Quadrada'
 document.querySelectorAll('#reactBar button').forEach(b=>b.onclick=()=>{if(code&&!pending)onlineAction('chat',b.textContent)});
 $('inviteLink').onclick=async()=>{const url=location.origin+'/?sala='+encodeURIComponent(code);try{if(navigator.share)await navigator.share({title:'Bozó 3D',url});else await navigator.clipboard.writeText(url);$('inviteLink').textContent='Convite compartilhado!'}catch(e){$('inviteLink').textContent='Código: '+code}};
 try{const invite=new URLSearchParams(location.search).get('sala');if(invite&&/^(?:[A-Z0-9]{4}|[A-Z0-9]{8})$/.test(invite))$('cd').value=invite}catch(e){}
-for(let i=0;i<5;i++)place(i);drawNB();ui();startAccess();setInterval(paintWallet,1000);
+for(let i=0;i<5;i++)place(i);drawNB();ui();startHall();setInterval(paintWallet,1000);
 setInterval(()=>{if(home.dataset.page==='play'&&document.visibilityState==='visible'&&profile)clubRPC('bozo_profile',{}).then(p=>{profile=p}).catch(()=>{})},90000);
-let lastShadowFrame=-100,lastFrame=performance.now(),lastRender=0,lastAdjust=0,slowFrames=0,fastFrames=0;
+let lab=null;let lastShadowFrame=-100,lastFrame=performance.now(),lastRender=0,lastAdjust=0,slowFrames=0,fastFrames=0;
 (function loop(){requestAnimationFrame(loop);
  const now=performance.now();
  if(document.hidden||(!G&&$('lobbyHome').style.display!=='none'&&$('ov').style.display!=='none')){lastFrame=now;return}
@@ -2586,7 +2453,7 @@ let lastShadowFrame=-100,lastFrame=performance.now(),lastRender=0,lastAdjust=0,s
  // Resolution does not jump back up after each throw. Update expensive
  // shadow maps less frequently than the scene, while dice contact shadows follow every frame.
  if(shadowDirty&&now-lastShadowFrame>=(smallDevice&&quality!==3?132:88)){ren.shadowMap.needsUpdate=true;shadowDirty=false;lastShadowFrame=now}
- potLabel.rotation.z=camA-pot3D.rotation.y;updateShadows();try{ren.render(sc,cam);bozoMonitor.frame(now,!!R_)}catch(e){bozoMonitor.problem();console.warn('Falha da renderização 3D; usando modo leve.',e);activateCompatible()}lastRender=now;frameDirty=false;
+ potLabel.rotation.z=camA-pot3D.rotation.y;updateShadows();try{if(lab)lab.render(now);else ren.render(sc,cam);bozoMonitor.frame(now,!!R_)}catch(e){bozoMonitor.problem();console.warn('Falha da renderização 3D; usando modo leve.',e);activateCompatible()}lastRender=now;frameDirty=false;
  if(statsOn){frameCount++;if(now-frameTime>900){$('meter').textContent=Math.round(1000*frameCount/(now-frameTime))+' FPS · '+ren.info.render.calls+' chamadas · '+ren.info.memory.textures+' texturas';frameCount=0;frameTime=now}}
 })();
 if($('avatarOpen')?.addEventListener&&document.querySelector){
@@ -2631,11 +2498,13 @@ function fabricEdge(g,S,inset){
  g.closePath()
 }
 function tailorTable(){
+ if(lab)lab.restoreFinish();
  const art=roomsArt[sceneName],key=sceneName+'-'+chosenFelt;
  RM.color.setHex(art.rail);woodMat.color.setHex(art.wood);brass.color.setHex(art.metal);
  RM.clearcoat=sceneName==='gold'?.33:sceneName==='farm'?.065:.16;
  woodMat.roughness=sceneName==='farm'||chosenFelt==='rustic'?.58:.31;
  if(chosenCup==='leather')cOut.material.color.setHex(art.cup);
+ if(lab)lab.refreshFinish();
  const fabric={burgundy:'#832f40',navy:'#173d66',rustic:'#6d6940'}[chosenFelt]||art.felt;
  const css=$('compatGame').style;css.setProperty('--game-felt',fabric);css.setProperty('--game-trim',art.ink);css.setProperty('--game-rail','#'+RM.color.getHexString());
  if(felt.userData.theme===key)return;
@@ -2788,3 +2657,146 @@ $('voice').onclick=async()=>{
  rec.start();$('voice').textContent='■ Enviar';setTimeout(()=>{if(rec.state==='recording')rec.stop()},5000)
  }catch{stopMic();showOnlineError('Não foi possível acessar o microfone.')}finally{voicePending=false}
 };
+// Beta local. A cena original continua responsável por todos os estados da partida.
+function createLighting(){
+ let advanced=ren.capabilities.isWebGL2&&ren.extensions.has('EXT_color_buffer_float');
+ const group=new T.Group();sc.add(group);
+ const lamp=new T.MeshStandardMaterial({color:0xd8ab57,metalness:.48,roughness:.21,emissive:0xffa74d,emissiveIntensity:4.6});
+ const mask=canvas(128,128),ctx=mask.getContext('2d'),grad=ctx.createRadialGradient(64,64,0,64,64,64);
+ for(const [k,c] of [[0,'white'],[.25,'#888'],[.62,'#191919'],[1,'black']])grad.addColorStop(k,c);
+ ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);
+ const halo=new T.InstancedMesh(new T.PlaneGeometry(1.18,1.18),new T.MeshBasicMaterial({alphaMap:new T.CanvasTexture(mask),color:0xffb65f,transparent:true,opacity:.52,depthWrite:false,blending:T.AdditiveBlending}),16);
+ const pinPose=new T.Object3D();
+ for(let i=0;i<16;i++){studs.getMatrixAt(i,pinPose.matrix);pinPose.position.setFromMatrixPosition(pinPose.matrix);pinPose.position.y+=.023;pinPose.rotation.x=-Math.PI/2;pinPose.updateMatrix();halo.setMatrixAt(i,pinPose.matrix)}
+ group.add(halo);
+ const seed=prng(759),coords=[];for(let i=0;i<(smallDevice?100:230);i++)coords.push(seed()*24-12,seed()*10,seed()*17-12);
+ const fogGeo=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(coords,3));
+ const dust=new T.Points(fogGeo,new T.ShaderMaterial({uniforms:{t:{value:0}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+ vertexShader:`uniform float t;varying float a;
+ void main(){vec3 p=position;float k=p.x*17.+p.y;
+ p.x+=.38*sin(.54*t+k);p.y+=.65*cos(.38*t+k);p.z+=.28*cos(.58*t+k);
+ vec4 v=modelViewMatrix*vec4(p,1.);a=(.28+.16*sin(k+t))*(.12+.88*smoothstep(0.,4.,p.y));
+ gl_Position=projectionMatrix*v;gl_PointSize=clamp((44.+20.*sin(k))/-v.z,1.,5.);}`,
+ fragmentShader:`varying float a;void main(){float f=1.-smoothstep(.05,.5,length(gl_PointCoord-.5));gl_FragColor=vec4(1.,.71,.36,f*a);}`}));
+ group.add(dust);
+ const original=new Map();
+ function tune(m,props){
+  if(!m)return;if(!original.has(m))original.set(m,Object.fromEntries(Object.keys(props).map(k=>[k,m[k]])));
+  Object.assign(m,props);
+ }
+ let current=false,prevTime=0,lastThrow=null;
+ function style(on){
+  current=on;group.visible=on;studs.material=on?lamp:brass;
+  for(const [m,data] of original)Object.assign(m,data);
+  original.clear();
+  if(on){
+   tune(L,{intensity:1.48});tune(fill,{intensity:.4});tune(rim,{intensity:1.06});
+   tune(RM,{roughness:.42,clearcoat:.46,clearcoatRoughness:.32,envMapIntensity:.68});
+   tune(woodMat,{roughness:.28,clearcoat:.56,clearcoatRoughness:.23,envMapIntensity:.72});
+   tune(cOut.material,{roughness:.46,clearcoat:.29,clearcoatRoughness:.31,envMapIntensity:.55});
+   tune(felt.material,{roughness:.91,envMapIntensity:.26});
+   tune(brass,{roughness:.23,envMapIntensity:1.12});
+   tune(salon.resin,{roughness:.32,clearcoat:.21,clearcoatRoughness:.26,envMapIntensity:.45});
+   tune(L.shadow,{normalBias:.017,bias:-.00021});
+  }
+  prevTime=0;dirtyClub();
+ }
+ const makeRT=depth=>new T.WebGLRenderTarget(2,2,{type:T.HalfFloatType,depthBuffer:depth,stencilBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
+ const hdr=makeRT(true),glow=makeRT(false),soft=makeRT(false);
+ hdr.depthTexture=new T.DepthTexture(2,2,T.UnsignedIntType);
+ const lens=new T.OrthographicCamera(-1,1,1,-1,0,2),screen=new T.Scene(),quad=new T.Mesh(new T.PlaneGeometry(2,2));screen.add(quad);quad.frustumCulled=false;
+ const tracks=DM.map(()=>new T.Vector4()),prev=DM.map(()=>new T.Vector3()),point=new T.Vector3();
+ const U={src:{value:hdr.texture},depthMap:{value:hdr.depthTexture},lightMap:{value:soft.texture},dir:{value:new T.Vector2()},size:{value:new T.Vector2()},world:{value:new T.Matrix4()},eye:{value:cam.position},track:{value:tracks},moving:{value:false},radius:{value:0},gain:{value:1}};
+ const shader=frag=>new T.ShaderMaterial({uniforms:U,depthTest:false,depthWrite:false,toneMapped:false,
+ vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:'varying vec2 v;uniform sampler2D src;uniform vec2 dir,size;'+frag});
+ const bright=shader(`
+ vec3 hot(vec2 p){vec3 c=texture2D(src,p).rgb;return c*smoothstep(1.65,3.4,max(c.r,max(c.g,c.b)));}
+ void main(){vec2 d=1./size;gl_FragColor=vec4(.25*(hot(v+d)+hot(v-d)+hot(v+vec2(d.x,-d.y))+hot(v+vec2(-d.x,d.y))),1.);}`);
+ const diffuse=shader(`void main(){vec3 c=texture2D(src,v).rgb*.227027;
+ c+=.316216*(texture2D(src,v+dir*1.384615).rgb+texture2D(src,v-dir*1.384615).rgb);
+ c+=.07027*(texture2D(src,v+dir*3.23077).rgb+texture2D(src,v-dir*3.23077).rgb);
+ gl_FragColor=vec4(c,1.);}`);
+ const compose=shader(`
+ uniform sampler2D depthMap,lightMap;uniform mat4 world;uniform vec3 eye;
+ uniform vec4 track[5];uniform bool moving;uniform float radius,gain;
+ // Integral of Gaussian scattering along the visible segment of the camera ray.
+ float shaft(vec3 ray,float farT,vec3 center,vec3 axis,float width){
+  vec3 o=eye-center;vec3 a=(o-axis*dot(o,axis))/width+axis*dot(o,axis)*.105;
+  vec3 b=(ray-axis*dot(ray,axis))/width+axis*dot(ray,axis)*.105;
+  float s=inversesqrt(dot(b,b)),t=-dot(a,b)*s*s;
+  vec3 nearP=a+t*b;
+  return exp(-dot(nearP,nearP))*(smoothstep(-1.,1.,(farT-t)/s)-smoothstep(-1.,1.,-t/s))*s;
+ }
+ void main(){
+ vec3 c=texture2D(src,v).rgb;
+ if(moving){
+  vec2 vel=vec2(0.);float weight=0.;
+  for(int i=0;i<5;i++){vec4 tr=track[i];float w=1.-smoothstep(radius*.48,radius,length((v-tr.xy)*size));
+   if(w>weight){weight=w;vel=tr.zw*w;}}
+  if(length(vel*size)>.55)c=.4*c+.2*(texture2D(src,v-vel*.3).rgb+texture2D(src,v-vel*.65).rgb+texture2D(src,v-vel).rgb);
+ }
+ vec4 h=world*vec4(v*2.-1.,texture2D(depthMap,v).x*2.-1.,1.);
+ vec3 delta=h.xyz/h.w-eye;float d=length(delta);vec3 ray=delta/max(d,.001);
+ float fog=shaft(ray,d,vec3(-7.,6.,-6.),normalize(vec3(.52,-1.,.25)),1.85)+.46*shaft(ray,d,vec3(-3.9,6.,-6.),normalize(vec3(.52,-1.,.25)),.64);
+ float face=clamp(dot(c,vec3(.25,.65,.1))*2.5,0.,1.);
+ float air=smoothstep(1.2,5.,delta.y+eye.y);
+ c+=gain*(vec3(1.,.68,.31)*.032*fog*mix(.06,1.,air)+.15*texture2D(lightMap,v).rgb*(.12+.88*face));
+ c=max(vec3(0.),(c-.013)*1.028);
+ c*=1.-.22*dot(v-.5,v-.5);
+ gl_FragColor=linearToOutputTexel(vec4(ACESFilmicToneMapping(c),1.));}`);
+ compose.toneMapped=true;
+ const dims=new T.Vector2();
+ function pass(material,target,input){quad.material=material;U.src.value=input.texture;ren.setRenderTarget(target);ren.render(screen,lens)}
+ function render(now){
+  if(!current){ren.render(sc,cam);return}
+  dust.material.uniforms.t.value=now*.001;
+  if(!advanced){ren.render(sc,cam);return}
+  ren.getDrawingBufferSize(dims);
+  const w=dims.x,h=dims.y;
+  if(hdr.width!==w||hdr.height!==h){hdr.userDataChecked=false;hdr.setSize(w,h);glow.setSize(Math.ceil(w/4),Math.ceil(h/4));soft.setSize(glow.width,glow.height);U.size.value.copy(dims)}
+  try{
+  ren.toneMapping=T.NoToneMapping;
+  ren.setRenderTarget(hdr);
+  if(!hdr.userDataChecked){const gl=ren.getContext();if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('HDR');hdr.userDataChecked=true}
+  ren.render(sc,cam);
+  U.world.value.multiplyMatrices(cam.matrixWorld,cam.projectionMatrixInverse);
+  const dt=now-prevTime;
+  U.moving.value=!!R_&&lastThrow===R_&&prevTime>0&&dt<90;
+  U.radius.value=h*1.25/Math.max(12,cam.position.length());
+  for(let i=0;i<5;i++){
+   DM[i].getWorldPosition(point).project(cam);point.x=.5+.5*point.x;point.y=.5+.5*point.y;
+   const dx=point.x-prev[i].x,dy=point.y-prev[i].y;
+   const k=G?.held[i]?0:Math.min(9/Math.max(dt,1),9/Math.max(.001,Math.hypot(dx*w,dy*h)));
+   tracks[i].set(point.x,point.y,dx*k,dy*k);prev[i].copy(point)
+  }
+  prevTime=now;lastThrow=R_;
+  pass(bright,soft,hdr);U.dir.value.set(1/glow.width,0);pass(diffuse,glow,soft);
+  U.dir.value.set(0,1/glow.height);pass(diffuse,soft,glow);
+  ren.toneMapping=T.ACESFilmicToneMapping;pass(compose,null,hdr)
+  }catch(e){
+   ren.setRenderTarget(null);ren.toneMapping=T.ACESFilmicToneMapping;advanced=false;
+   select(false);ren.render(sc,cam)
+  }
+ }
+
+ function select(on){
+  style(on);
+  $('lightToggle').setAttribute('aria-pressed',String(on));
+  $('lightToggle').textContent=on?(advanced?'Luz HDR · ligada':'Luz suave · ligada'):'Luz original';
+  $('lighting').value=on?'studio':'classic';
+  if(!on){hdr.dispose();glow.dispose();soft.dispose();hdr.userDataChecked=false}
+ }
+ function change(on){select(on);try{localStorage.setItem('bozo-lighting',on?'studio':'classic')}catch{}}
+ $('lightToggle').onclick=()=>change(!current);
+ $('lighting').onchange=()=>change($('lighting').value==='studio');
+ select($('lighting').value==='studio');
+ return {render,select,restoreFinish(){if(current){style(false);current=true}},refreshFinish(){if(current)style(true)}}
+}
+if(!compatibleMode&&!graphicsUnavailable){
+ try{if(localStorage.getItem('bozo-lighting')==='classic')$('lighting').value='classic'}catch{}
+ salon.ready?.then(()=>{
+  if(compatibleMode||graphicsUnavailable)return;
+  lab=createLighting();$('lightToggle').hidden=false;$('lighting').disabled=false
+ }).catch(()=>{ren.setRenderTarget(null);ren.toneMapping=T.ACESFilmicToneMapping;dirtyClub()})
+}else{$('lighting').parentElement.hidden=true}
