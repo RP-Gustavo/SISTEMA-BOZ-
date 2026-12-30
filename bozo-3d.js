@@ -1876,6 +1876,10 @@ function ui(){
   $('stop').style.display=mine()&&!busy&&!writing&&!pending&&!G.over&&G.rolls>0&&G.rolls<3?'':'none';
   $('hint').textContent=writing?'Marcando pontos…':busy?'Sacudindo a cumbuca…':G.over?'Fim de jogo':botTurn()?'Máquina pensando…':!mine()?'Vez de '+p.name:G.rolls===0?'Sua vez, '+p.name+'. Jogue a cumbuca.':G.rolls<3?'Toque num dado para escolher o número que fica na mesa (o resto volta pra cumbuca) e jogue de novo, ou toque em Marcar':'Escolha onde marcar';
   if(mobileClient&&!writing&&!busy&&!G.over&&!botTurn()&&mine())$('hint').textContent=G.rolls===0?'Sua vez! Jogue a cumbuca.':G.rolls<3?'Toque nos dados para guardar. Jogue ou marque.':'Escolha onde marcar.';
+  if(G.mode==='online' && G.seq===0 && G.turn===G.starter && !G.over && !busy && !writing){
+    const who=mine()?'Você':p.name;
+    $('hint').textContent=who+(G.rematch?' começa a revanche.':' começa por sorteio.');
+  }
   pop();scheduleBot();
 }
 function begin(){cancelCharge();pendingThrow=null;if(G.mode!=='online')setScene($('localScene').value);resetLanding();belowArmed=false;clearBot();clearWrite();pm=null;if(G.mode==='online')openChat();$('en').style.display='none';$('rematchError').textContent='';$('ov').style.display='none';buildBooks();V=homeView();syncDice();SLM.color.setHex(PC[G.turn%4]).convertSRGBToLinear().multiplyScalar(.35);drawNB();ui()}
@@ -2261,7 +2265,7 @@ function paintEndButtons(){
   $('again').style.display=G?.mode==='spectator'?'none':'';
   $('again').disabled=G?.mode==='spectator'||pending||!!(online&&(n<2||!rematchEligible.includes(myId)||waiting||(roomChips.pot&&!roomChips.settled)));
   $('endExit').disabled=pending;
-  $('rematchStatus').textContent=online?(n<2?'Os outros jogadores saíram.':(roomChips.stake?'Nova entrada: '+fmtChips(roomChips.stake)+' fichas por jogador. ':'')+ready+'/'+n+' confirmações. A revanche começa com todos de acordo.'):'';
+  $('rematchStatus').textContent=online?(n<2?'Os outros jogadores saíram.':(roomChips.stake?'Nova entrada de '+fmtChips(roomChips.stake)+' fichas por jogador. ':'')+ready+'/'+n+' confirmações. Quando todos aceitarem, a vez de começar passa ao próximo jogador.'):'';
 }
 async function rematchAction(choice){
   if(!code||pending||!G?.over)return;
@@ -2312,6 +2316,7 @@ $('sn').onclick=()=>{SND=!SND;$('sn').textContent='🔊 Som: '+(SND?'ligado':'de
 $('qt').onclick=()=>{if(!qc){qc=1;$('qt').textContent='Toque de novo para sair';return}$('om').style.display='none';leaveOnline()};
 $('cl').onclick=()=>{$('om').style.display='none'};
 const RULES=[['🎯 Objetivo','São 10 rodadas por jogador, uma para cada casa do caderno. Quem somar mais pontos no final vence.'],
+['🔄 Quem começa no online','Na primeira partida, todos têm a mesma chance de começar. A cada revanche, a vez de começar passa ao próximo jogador que continuar na mesa. O servidor sorteia cada dado com a mesma chance para as seis faces. A força só muda a animação.'],
 ['🎲 Jogadas','Na sua vez você tem até 3 jogadas com 5 dados. Depois de cada jogada, toque nos dados dos números que quer manter na mesa: o resto volta para a cumbuca. Dá para parar antes e marcar.'],
 ['🔢 Números','Ás (1), Duque (2), Terno (3), Quadra (4), Quina (5) e Sena (6): vale a soma dos dados daquele número. Ex.: 3 dados com 6 = 18 pontos.'],
 ['🃏 Combinadas','Full: 3 iguais + 2 iguais de outro número. Seguida: 1-2-3-4-5 ou 2-3-4-5-6. Quadrada: 4 iguais + 1 diferente. General: 5 dados iguais.'],
